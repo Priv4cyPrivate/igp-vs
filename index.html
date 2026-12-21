@@ -3,240 +3,531 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
+<meta name="robots" content="noindex">
 <title>VS tracker</title>
+<script>
+  (function () {
+    const saved = localStorage.getItem("lwm-theme");
+    const dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+  })();
+</script>
 <style>
   :root {
-    --plane: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666;
-    --grid: #e7e7e7; --axis: #c2c2c2; --accent: #257de0;
-    --good: #0aac23; --warning: #fbb315; --serious: #f18a59; --critical: #dc3c3d;
-    --up: #006c10; --down: #c3272a;
+    --plane: #f5f5f3; --surface: #ffffff; --raised: #fbfbfa; --ink: #191919; --ink-2: #666666;
+    --grid: #e7e7e7; --axis: #c2c2c2; --accent: #257de0; --accent-soft: #e8f1fc;
+    --good: #0aac23; --warning: #fbb315; --critical: #dc3c3d;
+    --up: #006c10; --down: #c3272a; --mark: #fff1a8;
+    --push: #257de0; --save: #7b61d1; --normal: #a3a3a3;
   }
   :root[data-theme="dark"] {
-    --plane: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
-    --grid: #303030; --axis: #474747; --accent: #338ced; --up: #53c556; --down: #f26b6b;
+    --plane: #0b0b0b; --surface: #171717; --raised: #1d1d1d; --ink: #efefef; --ink-2: #9c9c9c;
+    --grid: #2c2c2c; --axis: #474747; --accent: #338ced; --accent-soft: #14263b;
+    --up: #53c556; --down: #f26b6b; --mark: #5a4a00;
+    --push: #338ced; --save: #9a85e6; --normal: #6f6f6f;
     color-scheme: dark;
   }
-  .theme-btn { font: inherit; color: var(--ink); background: var(--surface); cursor: pointer;
-         border: 1px solid var(--axis); border-radius: 6px; padding: 5px 10px; }
-  .theme-btn:hover { border-color: var(--ink-2); }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--plane); color: var(--ink);
-         font: 14px/1.45 "Segoe UI", system-ui, sans-serif; }
-  main { max-width: 1180px; margin: 0 auto; padding: 24px 20px 48px; }
-  header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px 24px; margin-bottom: 18px; }
-  h1 { font-size: 22px; font-weight: 600; margin: 0; }
-  .sub { color: var(--ink-2); font-size: 13px; }
-  .controls { display: flex; gap: 12px; align-items: center; margin-left: auto; }
-  select, input[type=search] { font: inherit; color: var(--ink); background: var(--surface);
-         border: 1px solid var(--axis); border-radius: 6px; padding: 5px 8px; }
-  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 18px; }
-  .tile { background: var(--surface); border-radius: 10px; padding: 14px 16px; border: 1px solid var(--grid); }
+  html, body { margin: 0; background: var(--plane); color: var(--ink); font: 14px/1.45 "Segoe UI", system-ui, sans-serif; }
+  a { color: var(--accent); }
+  button, input, select, textarea { font: inherit; color: var(--ink); }
+
+  header.top { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--grid); }
+  .bar { max-width: 1280px; margin: 0 auto; padding: 12px 20px 0; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .brand { font-size: 18px; font-weight: 650; white-space: nowrap; }
+  .brand .tag { color: var(--accent); }
+  .sub, .muted { color: var(--ink-2); } .sub { font-size: 13px; }
+  .spacer { flex: 1; }
+  .btn { background: var(--surface); border: 1px solid var(--axis); border-radius: 8px; padding: 6px 12px; cursor: pointer; white-space: nowrap; }
+  .btn:hover { border-color: var(--ink-2); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .btn:disabled { opacity: .6; cursor: default; }
+  nav.tabs { max-width: 1280px; margin: 0 auto; padding: 0 12px; display: flex; gap: 2px; overflow-x: auto; }
+  nav.tabs a { padding: 10px 14px 9px; color: var(--ink-2); text-decoration: none; font-weight: 550;
+    border-bottom: 2px solid transparent; white-space: nowrap; }
+  nav.tabs a:hover { color: var(--ink); }
+  nav.tabs a.on { color: var(--ink); border-bottom-color: var(--accent); }
+  main { max-width: 1280px; margin: 0 auto; padding: 18px 20px 60px; }
+  .head { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; flex-wrap: wrap; }
+  .head h1 { font-size: 20px; margin: 0; font-weight: 650; }
+  h2 { font-size: 15px; margin: 0; font-weight: 650; }
+
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .tile { background: var(--surface); border: 1px solid var(--grid); border-radius: 10px; padding: 14px 16px; }
   .tile .label { color: var(--ink-2); font-size: 13px; }
-  .tile .value { font-size: 26px; font-weight: 600; margin-top: 2px; }
+  .tile .value { font-size: 26px; font-weight: 650; margin-top: 2px; font-variant-numeric: tabular-nums; }
   .tile .delta { font-size: 13px; color: var(--ink-2); }
-  .card { background: var(--surface); border-radius: 10px; border: 1px solid var(--grid); overflow: auto; }
-  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 12px 16px; border-bottom: 1px solid var(--grid);
-            color: var(--ink-2); font-size: 13px; }
-  .legend span { display: inline-flex; align-items: center; gap: 6px; }
-  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
-  th, td { padding: 7px 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--grid); }
-  th { position: sticky; top: 0; background: var(--surface); color: var(--ink-2); font-weight: 600;
-       font-size: 12px; cursor: pointer; user-select: none; }
-  th.sorted::after { content: " \25BE"; }
-  th.sorted.asc::after { content: " \25B4"; }
-  th:first-child, td:first-child { text-align: left; }
-  td.name { font-weight: 500; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
-  tr:hover td { background: color-mix(in srgb, var(--accent) 6%, transparent); }
-  .cell { display: inline-flex; align-items: center; gap: 6px; }
-  .badge { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 4px;
-           font-size: 11px; font-weight: 700; color: #fff; line-height: 1; }
-  .badge.good { background: var(--good); }
-  .badge.warning { background: var(--warning); color: #0b0b0b; }
+  .card { background: var(--surface); border: 1px solid var(--grid); border-radius: 10px; overflow: hidden; }
+  .card + .card { margin-top: 14px; }
+  .card > .ch { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--grid); flex-wrap: wrap; }
+  .card > .cb { padding: 12px 16px; }
+  .empty { padding: 30px 18px; text-align: center; color: var(--ink-2); }
+  .empty b { color: var(--ink); }
+  .up { color: var(--up); } .down { color: var(--down); }
+  .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+  .toolbar input[type=search], select { padding: 7px 10px; border: 1px solid var(--axis); border-radius: 8px; background: var(--surface); }
+  .toolbar input[type=search] { width: min(280px, 100%); }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; border: 1px solid var(--axis);
+    background: var(--surface); cursor: pointer; font-size: 13px; user-select: none; }
+  .chip.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+  .kind { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 650; border-radius: 999px; padding: 2px 10px;
+    border: 1px solid; white-space: nowrap; }
+  .kind::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  .kind.push { color: var(--push); } .kind.save { color: var(--save); } .kind.normal { color: var(--ink-2); }
+  .calls { background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); border-radius: 10px;
+    padding: 10px 14px; margin-bottom: 14px; white-space: pre-wrap; }
+  .calls b { margin-right: 6px; }
+
+  .badge { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 4px; font-size: 11px; font-weight: 700;
+    color: #fff; line-height: 1; flex: none; }
+  .badge.good { background: var(--good); } .badge.warning { background: var(--warning); color: #0b0b0b; }
   .badge.critical { background: var(--critical); }
   .badge.missing { background: transparent; border: 1.5px solid var(--axis); color: var(--ink-2); }
-  .muted { color: var(--ink-2); }
-  .up { color: var(--up); } .down { color: var(--down); }
-  .note { color: var(--ink-2); font-size: 13px; margin-top: 12px; }
-  #tip { position: fixed; pointer-events: none; background: var(--surface); color: var(--ink);
-         border: 1px solid var(--axis); border-radius: 8px; padding: 8px 10px; font-size: 13px;
-         box-shadow: 0 4px 14px rgba(0,0,0,.15); display: none; z-index: 10; }
-  .empty { padding: 40px; text-align: center; color: var(--ink-2); }
+  .badge.none { background: transparent; border: 1.5px dashed var(--axis); }
+  .cell { display: inline-flex; align-items: center; gap: 6px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 10px 16px; border-bottom: 1px solid var(--grid); color: var(--ink-2); font-size: 13px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+
+  .tablewrap { overflow: auto; max-height: calc(100vh - 200px); }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { padding: 7px 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--grid); }
+  th { position: sticky; top: 0; background: var(--surface); color: var(--ink-2); font-weight: 600; font-size: 12px; cursor: pointer;
+    user-select: none; z-index: 1; }
+  th .t { display: block; font-weight: 500; font-size: 11px; }
+  th.sorted::after { content: " \25BE"; } th.sorted.asc::after { content: " \25B4"; }
+  th.l, td.l { text-align: left; }
+  td.name { font-weight: 550; max-width: 230px; overflow: hidden; text-overflow: ellipsis; }
+  td.off { color: var(--ink-2); opacity: .6; }
+  tr.click { cursor: pointer; }
+  tbody tr:hover td { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+  .bar-in { display: inline-block; height: 8px; border-radius: 4px; background: var(--critical); vertical-align: middle; }
+
+  .chart { padding: 8px 12px 4px; }
+  .chart svg { display: block; width: 100%; }
+  .form { display: grid; gap: 16px; max-width: 760px; }
+  .form label.f { display: grid; gap: 6px; font-weight: 600; font-size: 13px; }
+  .form textarea { min-height: 80px; padding: 8px 10px; border: 1px solid var(--axis); border-radius: 8px; background: var(--surface); resize: vertical; }
+  .seg { display: inline-flex; border: 1px solid var(--axis); border-radius: 8px; overflow: hidden; }
+  .seg button { border: 0; background: var(--surface); padding: 7px 16px; cursor: pointer; border-right: 1px solid var(--axis); }
+  .seg button:last-child { border-right: 0; }
+  .seg button.on { background: var(--accent); color: #fff; font-weight: 600; }
+  .days { display: grid; grid-template-columns: repeat(6, minmax(90px, 1fr)); gap: 8px; }
+  .days label { display: grid; gap: 4px; font-size: 12px; color: var(--ink-2); }
+  .days input, .allday input { width: 100%; padding: 7px 8px; border: 1px solid var(--axis); border-radius: 8px; background: var(--surface);
+    font-variant-numeric: tabular-nums; }
+  .allday { display: flex; gap: 8px; align-items: center; }
+  .allday input { width: 110px; }
+  .saved { color: var(--up); font-weight: 600; }
+
+  .scrim { position: fixed; inset: 0; background: rgba(0,0,0,.25); z-index: 30; display: none; }
+  .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(640px, 100vw); background: var(--surface); border-left: 1px solid var(--grid);
+    z-index: 31; transform: translateX(100%); transition: transform .18s ease; overflow: auto; box-shadow: -10px 0 30px rgba(0,0,0,.12); }
+  .drawer.open { transform: none; } .scrim.open { display: block; }
+  .drawer .dh { display: flex; align-items: center; gap: 10px; padding: 16px 18px; border-bottom: 1px solid var(--grid); position: sticky; top: 0;
+    background: var(--surface); z-index: 2; }
+  .drawer .dh h2 { font-size: 18px; }
+  .kv { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 16px; padding: 14px 18px; }
+  .kv .muted { font-size: 12px; } .kv b { font-size: 16px; font-variant-numeric: tabular-nums; display: block; }
+  #tip { position: fixed; pointer-events: none; background: var(--surface); border: 1px solid var(--axis); border-radius: 8px; padding: 6px 9px;
+    font-size: 12px; display: none; z-index: 50; box-shadow: 0 4px 14px rgba(0,0,0,.15); }
+  footer { color: var(--ink-2); font-size: 12px; margin-top: 18px; }
 </style>
 </head>
 <body>
-<main>
-  <header>
-    <h1 id="title">VS tracker</h1>
-    <span class="sub" id="subtitle"></span>
-    <div class="controls">
-      <input type="search" id="filter" placeholder="Find member" aria-label="Find member">
-      <select id="week" aria-label="Week"></select>
-      <button type="button" class="theme-btn" id="theme" aria-label="Switch light or dark mode"></button>
-    </div>
-  </header>
-  <section class="tiles" id="tiles"></section>
-  <section class="card">
-    <div class="legend" id="legend"></div>
-    <table id="table"><thead></thead><tbody></tbody></table>
-  </section>
-  <p class="note" id="note"></p>
-</main>
-<div id="tip" role="tooltip"></div>
+<header class="top">
+  <div class="bar">
+    <div class="brand"><span class="tag" id="brandTag"></span> VS tracker</div>
+    <span class="sub" id="updated"></span>
+    <div class="spacer"></div>
+    <button class="btn" id="themeBtn"></button>
+  </div>
+  <nav class="tabs" id="tabs"></nav>
+</header>
+<main id="view"></main>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer"></aside>
+<div id="tip"></div>
+
 <script>
-const DATA = {"alliance": "IGp", "target": 7200000, "days": ["mon", "tue", "wed", "thu", "fri", "sat"], "weeks": [{"week_start": "2026-12-21", "elapsed_days": ["mon"], "captured_days": ["mon"], "has_weekly_tab": true, "members": [{"key": "uid:1010770407000063", "name": "pilotパイロット", "days": {"mon": {"points": 4719098, "rank": 46}, "week": {"points": 4248473, "rank": 46}}, "total": 4248473, "prev_total": null}, {"key": "uid:1016958604000026", "name": "紗栄香saeka", "days": {"mon": {"points": 54743990, "rank": 1}, "week": {"points": 41220240, "rank": 3}}, "total": 41220240, "prev_total": null}, {"key": "uid:1029505423000029", "name": "The Coin Man", "days": {"mon": {"points": 1781250, "rank": 72}, "week": {"points": 1781250, "rank": 70}}, "total": 1781250, "prev_total": null}, {"key": "uid:1055812295000029", "name": "老子Andy", "days": {"mon": {"points": 5536709, "rank": 41}, "week": {"points": 2311334, "rank": 60}}, "total": 2311334, "prev_total": null}, {"key": "uid:1074131882000018", "name": "さとSato", "days": {"mon": {"points": 5727841, "rank": 40}, "week": {"points": 5398376, "rank": 37}}, "total": 5398376, "prev_total": null}, {"key": "uid:1075792039000029", "name": "DJMAY", "days": {"mon": {"points": 3129708, "rank": 57}, "week": {"points": 3129708, "rank": 53}}, "total": 3129708, "prev_total": null}, {"key": "uid:1094575506000026", "name": "亗 DIABLO 亗", "days": {"mon": {"points": 19373296, "rank": 16}, "week": {"points": 19373296, "rank": 14}}, "total": 19373296, "prev_total": null}, {"key": "uid:1096704915000025", "name": "〆Libre Sammy〆", "days": {"mon": {"points": 3417316, "rank": 56}, "week": {"points": 3417316, "rank": 51}}, "total": 3417316, "prev_total": null}, {"key": "uid:1099483358000021", "name": "haruruna", "days": {"mon": {"points": 4611269, "rank": 48}, "week": {"points": 4611269, "rank": 43}}, "total": 4611269, "prev_total": null}, {"key": "uid:1102389789000033", "name": "orekin", "days": {"mon": {"points": 940795, "rank": 80}, "week": {"points": 940795, "rank": 79}}, "total": 940795, "prev_total": null}, {"key": "uid:1114615957000052", "name": "ZUNだもん", "days": {"mon": {"points": 75000, "rank": 86}, "week": {"points": 75000, "rank": 86}}, "total": 75000, "prev_total": null}, {"key": "uid:1117424351000029", "name": "ねごむ negomU", "days": {"mon": {"points": 2229375, "rank": 64}, "week": {"points": 2229375, "rank": 62}}, "total": 2229375, "prev_total": null}, {"key": "uid:1118040200000031", "name": "heidodol", "days": {"mon": {"points": 2170820, "rank": 66}, "week": {"points": 2170820, "rank": 64}}, "total": 2170820, "prev_total": null}, {"key": "uid:1127771477000031", "name": "linkinl", "days": {"mon": {"points": 7503125, "rank": 36}, "week": {"points": 7503125, "rank": 33}}, "total": 7503125, "prev_total": null}, {"key": "uid:1128559281000009", "name": "デスモイドDT", "days": {"mon": {"points": 24512474, "rank": 9}, "week": {"points": 24512474, "rank": 8}}, "total": 24512474, "prev_total": null}, {"key": "uid:1135326822000029", "name": "Sparkingball", "days": {"mon": {"points": 1135500, "rank": 78}, "week": {"points": 740500, "rank": 84}}, "total": 740500, "prev_total": null}, {"key": "uid:1147494696000033", "name": "いちもっつ 1mo2", "days": {"mon": {"points": 6488486, "rank": 38}, "week": {"points": 6174496, "rank": 36}}, "total": 6174496, "prev_total": null}, {"key": "uid:1152970917000029", "name": "Maybach", "days": {"mon": {"points": 3637936, "rank": 54}, "week": {"points": 3637936, "rank": 49}}, "total": 3637936, "prev_total": null}, {"key": "uid:1156720439000031", "name": "幸運星    Lucky", "days": {"mon": {"points": 2347115, "rank": 62}, "week": {"points": 2347115, "rank": 59}}, "total": 2347115, "prev_total": null}, {"key": "uid:1166821822000057", "name": "A J A", "days": {"mon": {"points": 2161875, "rank": 67}, "week": {"points": 1631250, "rank": 72}}, "total": 1631250, "prev_total": null}, {"key": "uid:1166997472000024", "name": "Bsmetal", "days": {"mon": {"points": 24736251, "rank": 8}, "week": {"points": 24736251, "rank": 6}}, "total": 24736251, "prev_total": null}, {"key": "uid:1184317664000024", "name": "ぐでこまGUDECOMA", "days": {"mon": {"points": 4819688, "rank": 45}, "week": {"points": 3614063, "rank": 50}}, "total": 3614063, "prev_total": null}, {"key": "uid:1199328180000013", "name": "Euro R", "days": {"mon": {"points": 9963606, "rank": 29}, "week": {"points": 9963606, "rank": 27}}, "total": 9963606, "prev_total": null}, {"key": "uid:1203096286000033", "name": "senachun", "days": {"mon": {"points": 5764908, "rank": 39}, "week": {"points": 5363658, "rank": 38}}, "total": 5363658, "prev_total": null}, {"key": "uid:1203555140000029", "name": "JEFF ᴼʳᶻ", "days": {"mon": {"points": 4125938, "rank": 51}, "week": {"points": 4125938, "rank": 47}}, "total": 4125938, "prev_total": null}, {"key": "uid:1216597340000019", "name": "Shochi しょーち", "days": {"mon": {"points": 896250, "rank": 82}, "week": {"points": 896250, "rank": 81}}, "total": 896250, "prev_total": null}, {"key": "uid:1217052133000038", "name": "Ｃｈｕｍ", "days": {"mon": {"points": 5408109, "rank": 42}, "week": {"points": 4844434, "rank": 41}}, "total": 4844434, "prev_total": null}, {"key": "uid:1221487257000041", "name": "Uchiha Madaraෆ", "days": {"mon": {"points": 19410625, "rank": 15}, "week": {"points": 19348750, "rank": 15}}, "total": 19348750, "prev_total": null}, {"key": "uid:1227894464000065", "name": "hiro07x", "days": {"mon": {"points": 0, "rank": 96}}, "total": 0, "prev_total": null}, {"key": "uid:1237428740000033", "name": "ぷるーと pluto", "days": {"mon": {"points": 2036046, "rank": 69}, "week": {"points": 2036046, "rank": 66}}, "total": 2036046, "prev_total": null}, {"key": "uid:1238222372000059", "name": "ラピスLapis", "days": {"mon": {"points": 2176916, "rank": 65}, "week": {"points": 2176916, "rank": 63}}, "total": 2176916, "prev_total": null}, {"key": "uid:1248573230000019", "name": "もみじmomiji", "days": {"mon": {"points": 1828125, "rank": 71}, "week": {"points": 1828125, "rank": 68}}, "total": 1828125, "prev_total": null}, {"key": "uid:1252442166000008", "name": "カレーcurry", "days": {"mon": {"points": 12182943, "rank": 24}, "week": {"points": 12171693, "rank": 22}}, "total": 12171693, "prev_total": null}, {"key": "uid:1258909144000056", "name": "Hungry Piranha", "days": {"mon": {"points": 24950313, "rank": 6}, "week": {"points": 24950313, "rank": 5}}, "total": 24950313, "prev_total": null}, {"key": "uid:1259701734000020", "name": "Gorigori", "days": {"mon": {"points": 931500, "rank": 81}, "week": {"points": 931500, "rank": 80}}, "total": 931500, "prev_total": null}, {"key": "uid:1262256878000037", "name": "Remiorom3n", "days": {"mon": {"points": 75000, "rank": 85}, "week": {"points": 75000, "rank": 85}}, "total": 75000, "prev_total": null}, {"key": "uid:1271389166000031", "name": "Angelbaby", "days": {"mon": {"points": 43074726, "rank": 3}, "week": {"points": 43074726, "rank": 2}}, "total": 43074726, "prev_total": null}, {"key": "uid:1273120290000029", "name": "diuks is back", "days": {"mon": {"points": 19452875, "rank": 14}, "week": {"points": 19306625, "rank": 16}}, "total": 19306625, "prev_total": null}, {"key": "uid:1285529873000029", "name": "리퍼 Ripper2305Fku", "days": {"mon": {"points": 0, "rank": 89}}, "total": 0, "prev_total": null}, {"key": "uid:1287484644000068", "name": "YJie In The House", "days": {"mon": {"points": 18711875, "rank": 18}, "week": {"points": 18711875, "rank": 18}}, "total": 18711875, "prev_total": null}, {"key": "uid:1297422468000025", "name": "〆こま〆Coma〆", "days": {"mon": {"points": 0, "rank": 92}}, "total": 0, "prev_total": null}, {"key": "uid:1310436879000062", "name": "ゴゴMia", "days": {"mon": {"points": 7738262, "rank": 34}, "week": {"points": 7738262, "rank": 32}}, "total": 7738262, "prev_total": null}, {"key": "uid:1314140413000033", "name": "ボギー bogey", "days": {"mon": {"points": 2301548, "rank": 63}, "week": {"points": 2301548, "rank": 61}}, "total": 2301548, "prev_total": null}, {"key": "uid:1316893636000029", "name": "Priv4cy", "days": {"mon": {"points": 12739715, "rank": 23}, "week": {"points": 1522527, "rank": 74}}, "total": 1522527, "prev_total": null}, {"key": "uid:1323322183000013", "name": "Jennyෆジェニー", "days": {"mon": {"points": 4457250, "rank": 49}, "week": {"points": 4457250, "rank": 44}}, "total": 4457250, "prev_total": null}, {"key": "uid:1324626104000028", "name": "BlkBrd", "days": {"mon": {"points": 11926563, "rank": 25}, "week": {"points": 11731563, "rank": 23}}, "total": 11731563, "prev_total": null}, {"key": "uid:1325774351000029", "name": "KILLERCHUCK", "days": {"mon": {"points": 16894529, "rank": 21}, "week": {"points": 16894529, "rank": 20}}, "total": 16894529, "prev_total": null}, {"key": "uid:1328349358000009", "name": "coccoｺｯｺcocco", "days": {"mon": {"points": 22098994, "rank": 12}, "week": {"points": 21670999, "rank": 12}}, "total": 21670999, "prev_total": null}, {"key": "uid:1329848922000015", "name": "NoTypoyo", "days": {"mon": {"points": 7627188, "rank": 35}, "week": {"points": 7184688, "rank": 34}}, "total": 7184688, "prev_total": null}, {"key": "uid:1340871922000037", "name": "tyrant 暴君", "days": {"mon": {"points": 6600625, "rank": 37}, "week": {"points": 6600625, "rank": 35}}, "total": 6600625, "prev_total": null}, {"key": "uid:1352659091000015", "name": "공습 Airraid", "days": {"mon": {"points": 2394375, "rank": 61}, "week": {"points": 2394375, "rank": 58}}, "total": 2394375, "prev_total": null}, {"key": "uid:1356948346000031", "name": "xMALFOYx", "days": {"mon": {"points": 24415001, "rank": 10}, "week": {"points": 24415001, "rank": 9}}, "total": 24415001, "prev_total": null}, {"key": "uid:1359698021000032", "name": "まじゃん ᴍᴊ", "days": {"mon": {"points": 1683750, "rank": 73}, "week": {"points": 1683750, "rank": 71}}, "total": 1683750, "prev_total": null}, {"key": "uid:1360318538000031", "name": "Tiger Jaeny", "days": {"mon": {"points": 1335000, "rank": 76}, "week": {"points": 1335000, "rank": 76}}, "total": 1335000, "prev_total": null}, {"key": "uid:1362712705000063", "name": "osobaten", "days": {"mon": {"points": 0, "rank": 90}}, "total": 0, "prev_total": null}, {"key": "uid:1363106348000025", "name": "بلا بنطالOs", "days": {"mon": {"points": 0, "rank": 91}}, "total": 0, "prev_total": null}, {"key": "uid:1369251281000031", "name": "不在小心", "days": {"mon": {"points": 0, "rank": 88}}, "total": 0, "prev_total": null}, {"key": "uid:1374805536000031", "name": "Priv4cy Mini", "days": {"mon": {"points": 0, "rank": 87}}, "total": 0, "prev_total": null}, {"key": "uid:1383640594000021", "name": "三toshi三", "days": {"mon": {"points": 11043356, "rank": 27}, "week": {"points": 9972731, "rank": 26}}, "total": 9972731, "prev_total": null}, {"key": "uid:1383770633000022", "name": "ᴵᴺᴬ ErwinCan97", "days": {"mon": {"points": 16179972, "rank": 22}, "week": {"points": 16179972, "rank": 21}}, "total": 16179972, "prev_total": null}, {"key": "uid:1387353864000063", "name": "kakiokoかきおこ", "days": {"mon": {"points": 1296000, "rank": 77}, "week": {"points": 1296000, "rank": 77}}, "total": 1296000, "prev_total": null}, {"key": "uid:1388126046000009", "name": "shingoroo", "days": {"mon": {"points": 2910000, "rank": 59}, "week": {"points": 2857500, "rank": 54}}, "total": 2857500, "prev_total": null}, {"key": "uid:1395453193000029", "name": "yuureivivek", "days": {"mon": {"points": 22549688, "rank": 11}, "week": {"points": 22549688, "rank": 11}}, "total": 22549688, "prev_total": null}, {"key": "uid:1404180111000018", "name": "ごまgomaØ", "days": {"mon": {"points": 991875, "rank": 79}, "week": {"points": 991875, "rank": 78}}, "total": 991875, "prev_total": null}, {"key": "uid:1404501170000063", "name": "Hamtora はむとら", "days": {"mon": {"points": 18909186, "rank": 17}, "week": {"points": 18909186, "rank": 17}}, "total": 18909186, "prev_total": null}, {"key": "uid:1417080392000031", "name": "追追", "days": {"mon": {"points": 823125, "rank": 84}, "week": {"points": 823125, "rank": 83}}, "total": 823125, "prev_total": null}, {"key": "uid:1420760989000024", "name": "Hidepoko", "days": {"mon": {"points": 5294237, "rank": 43}, "week": {"points": 5294237, "rank": 39}}, "total": 5294237, "prev_total": null}, {"key": "uid:1430803285000024", "name": "ひろし510", "days": {"mon": {"points": 3488438, "rank": 55}, "week": {"points": 3390938, "rank": 52}}, "total": 3390938, "prev_total": null}, {"key": "uid:1431373246000029", "name": "말로MALO", "days": {"mon": {"points": 49235869, "rank": 2}, "week": {"points": 48965694, "rank": 1}}, "total": 48965694, "prev_total": null}, {"key": "uid:1439838066000052", "name": "M a k i m a", "days": {"mon": {"points": 25053438, "rank": 5}, "week": {"points": 24648438, "rank": 7}}, "total": 24648438, "prev_total": null}, {"key": "uid:1439972311000049", "name": "マスターさんmt", "days": {"mon": {"points": 8392031, "rank": 33}, "week": {"points": 8077198, "rank": 31}}, "total": 8077198, "prev_total": null}, {"key": "uid:1442918659000031", "name": "Neron L", "days": {"mon": {"points": 3010661, "rank": 58}, "week": {"points": 2610375, "rank": 55}}, "total": 2610375, "prev_total": null}, {"key": "uid:1443962312000061", "name": "Himaちぇる", "days": {"mon": {"points": 4054613, "rank": 52}, "week": {"points": 1811250, "rank": 69}}, "total": 1811250, "prev_total": null}, {"key": "uid:1453405263000063", "name": "kushin", "days": {"mon": {"points": 9370924, "rank": 31}, "week": {"points": 9352174, "rank": 29}}, "total": 9352174, "prev_total": null}, {"key": "uid:1455628428000034", "name": "vivitaro1 ビビ", "days": {"mon": {"points": 855000, "rank": 83}, "week": {"points": 855000, "rank": 82}}, "total": 855000, "prev_total": null}, {"key": "uid:1457209848000029", "name": "inuいぬぬ", "days": {"mon": {"points": 33488001, "rank": 4}, "week": {"points": 33488001, "rank": 4}}, "total": 33488001, "prev_total": null}, {"key": "uid:1462581425000013", "name": "TuNg", "days": {"mon": {"points": 21605314, "rank": 13}, "week": {"points": 21605314, "rank": 13}}, "total": 21605314, "prev_total": null}, {"key": "uid:1476913441000065", "name": "カミケンkamiken", "days": {"mon": {"points": 8559063, "rank": 32}, "week": {"points": 8559063, "rank": 30}}, "total": 8559063, "prev_total": null}, {"key": "uid:1478900257000065", "name": "天山tenzan", "days": {"mon": {"points": 2422113, "rank": 60}, "week": {"points": 2422113, "rank": 57}}, "total": 2422113, "prev_total": null}, {"key": "uid:1479171801000029", "name": "TirMcDohl", "days": {"mon": {"points": 17320647, "rank": 20}, "week": {"points": 17320647, "rank": 19}}, "total": 17320647, "prev_total": null}, {"key": "uid:1495191581000065", "name": "ryoyuiaya335ᵞ", "days": {"mon": {"points": 10817551, "rank": 28}, "week": {"points": 10772551, "rank": 25}}, "total": 10772551, "prev_total": null}, {"key": "uid:1497218222000038", "name": "mso", "days": {"mon": {"points": 18700994, "rank": 19}, "week": {"points": 2596619, "rank": 56}}, "total": 2596619, "prev_total": null}, {"key": "uid:1503282668000031", "name": "지방곰FB", "days": {"mon": {"points": 4350870, "rank": 50}, "week": {"points": 4350870, "rank": 45}}, "total": 4350870, "prev_total": null}, {"key": "uid:1506771645000063", "name": "yuzoyuzo", "days": {"mon": {"points": 0, "rank": 94}}, "total": 0, "prev_total": null}, {"key": "uid:1509769790000059", "name": "アセルス Asellus", "days": {"mon": {"points": 4987500, "rank": 44}, "week": {"points": 4987500, "rank": 40}}, "total": 4987500, "prev_total": null}, {"key": "uid:1517463970000047", "name": "CHICKENTOWN", "days": {"mon": {"points": 1580625, "rank": 74}, "week": {"points": 1569375, "rank": 73}}, "total": 1569375, "prev_total": null}, {"key": "uid:1536709605000031", "name": "いわぽよiwapoyo", "days": {"mon": {"points": 3727034, "rank": 53}, "week": {"points": 3727034, "rank": 48}}, "total": 3727034, "prev_total": null}, {"key": "uid:1552989887000031", "name": "Reback97", "days": {"mon": {"points": 24820938, "rank": 7}, "week": {"points": 24389688, "rank": 10}}, "total": 24389688, "prev_total": null}, {"key": "uid:1582105485000031", "name": "LuckyAlways999", "days": {"mon": {"points": 11358750, "rank": 26}, "week": {"points": 11358750, "rank": 24}}, "total": 11358750, "prev_total": null}, {"key": "uid:1637711069000029", "name": "우태ㅡWooTae", "days": {"mon": {"points": 0, "rank": 95}}, "total": 0, "prev_total": null}, {"key": "uid:1654812219000031", "name": "まっぴー mappy", "days": {"mon": {"points": 9559063, "rank": 30}, "week": {"points": 9559063, "rank": 28}}, "total": 9559063, "prev_total": null}, {"key": "uid:1699870024000031", "name": "MIZUSAWA NATSUMI", "days": {"mon": {"points": 4636405, "rank": 47}, "week": {"points": 4632655, "rank": 42}}, "total": 4632655, "prev_total": null}, {"key": "uid:1742083346000031", "name": "라영이", "days": {"mon": {"points": 1888125, "rank": 70}, "week": {"points": 1888125, "rank": 67}}, "total": 1888125, "prev_total": null}, {"key": "uid:1743644625000033", "name": "トンヌラ Tonnura", "days": {"mon": {"points": 1430625, "rank": 75}, "week": {"points": 1430625, "rank": 75}}, "total": 1430625, "prev_total": null}, {"key": "uid:1759478330000031", "name": "TaeTae jr", "days": {"mon": {"points": 0, "rank": 93}}, "total": 0, "prev_total": null}, {"key": "uid:1864743370000008", "name": "Yakko", "days": {"mon": {"points": 2150645, "rank": 68}, "week": {"points": 2150645, "rank": 65}}, "total": 2150645, "prev_total": null}]}], "last_capture": "2026-12-21T09:22:02.898000+00:00"};
-const DAY_LABEL = {mon: "Mon", tue: "Tue", wed: "Wed", thu: "Thu", fri: "Fri", sat: "Sat"};
-const fmt = n => n.toLocaleString("en-US");
-const compact = n => n >= 1e9 ? (n / 1e9).toFixed(2) + "B" : n >= 1e6 ? (n / 1e6).toFixed(1) + "M"
-                   : n >= 1e3 ? (n / 1e3).toFixed(1) + "K" : String(n);
-const esc = s => s.replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+"use strict";
+const D = {"alliance": "IGp", "target": 7200000, "current_week": "2026-12-21", "today": "mon", "plans": {"2026-12-21": {"kind": "normal", "note": "", "targets": {"mon": 7200000, "tue": 7200000, "wed": 7200000, "thu": 7200000, "fri": 7200000, "sat": 7200000}, "custom_targets": []}, "2026-12-28": {"kind": "normal", "note": "", "targets": {"mon": 7200000, "tue": 7200000, "wed": 7200000, "thu": 7200000, "fri": 7200000, "sat": 7200000}, "custom_targets": []}}, "days": ["mon", "tue", "wed", "thu", "fri", "sat"], "weeks": [{"week_start": "2026-12-21", "kind": "normal", "note": "", "targets": {"mon": 7200000, "tue": 7200000, "wed": 7200000, "thu": 7200000, "fri": 7200000, "sat": 7200000}, "custom_targets": [], "elapsed_days": ["mon"], "captured_days": ["mon"], "has_weekly_tab": true, "members": [{"key": "uid:1010770407000063", "name": "pilotパイロット", "days": {"mon": {"points": 4719098, "rank": 46}, "week": {"points": 4248473, "rank": 46}}, "total": 4719098, "prev_total": null}, {"key": "uid:1016958604000026", "name": "紗栄香saeka", "days": {"mon": {"points": 54743990, "rank": 1}, "week": {"points": 41220240, "rank": 3}}, "total": 54743990, "prev_total": null}, {"key": "uid:1029505423000029", "name": "The Coin Man", "days": {"mon": {"points": 1781250, "rank": 72}, "week": {"points": 1781250, "rank": 70}}, "total": 1781250, "prev_total": null}, {"key": "uid:1055812295000029", "name": "老子Andy", "days": {"mon": {"points": 5536709, "rank": 41}, "week": {"points": 2311334, "rank": 60}}, "total": 5536709, "prev_total": null}, {"key": "uid:1074131882000018", "name": "さとSato", "days": {"mon": {"points": 5727841, "rank": 40}, "week": {"points": 5398376, "rank": 37}}, "total": 5727841, "prev_total": null}, {"key": "uid:1075792039000029", "name": "DJMAY", "days": {"mon": {"points": 3129708, "rank": 57}, "week": {"points": 3129708, "rank": 53}}, "total": 3129708, "prev_total": null}, {"key": "uid:1094575506000026", "name": "亗 DIABLO 亗", "days": {"mon": {"points": 19373296, "rank": 16}, "week": {"points": 19373296, "rank": 14}}, "total": 19373296, "prev_total": null}, {"key": "uid:1096704915000025", "name": "〆Libre Sammy〆", "days": {"mon": {"points": 3417316, "rank": 56}, "week": {"points": 3417316, "rank": 51}}, "total": 3417316, "prev_total": null}, {"key": "uid:1099483358000021", "name": "haruruna", "days": {"mon": {"points": 4611269, "rank": 48}, "week": {"points": 4611269, "rank": 43}}, "total": 4611269, "prev_total": null}, {"key": "uid:1102389789000033", "name": "orekin", "days": {"mon": {"points": 940795, "rank": 80}, "week": {"points": 940795, "rank": 79}}, "total": 940795, "prev_total": null}, {"key": "uid:1114615957000052", "name": "ZUNだもん", "days": {"mon": {"points": 75000, "rank": 86}, "week": {"points": 75000, "rank": 86}}, "total": 75000, "prev_total": null}, {"key": "uid:1117424351000029", "name": "ねごむ negomU", "days": {"mon": {"points": 2229375, "rank": 64}, "week": {"points": 2229375, "rank": 62}}, "total": 2229375, "prev_total": null}, {"key": "uid:1118040200000031", "name": "heidodol", "days": {"mon": {"points": 2170820, "rank": 66}, "week": {"points": 2170820, "rank": 64}}, "total": 2170820, "prev_total": null}, {"key": "uid:1127771477000031", "name": "linkinl", "days": {"mon": {"points": 7503125, "rank": 36}, "week": {"points": 7503125, "rank": 33}}, "total": 7503125, "prev_total": null}, {"key": "uid:1128559281000009", "name": "デスモイドDT", "days": {"mon": {"points": 24512474, "rank": 9}, "week": {"points": 24512474, "rank": 8}}, "total": 24512474, "prev_total": null}, {"key": "uid:1135326822000029", "name": "Sparkingball", "days": {"mon": {"points": 1135500, "rank": 78}, "week": {"points": 740500, "rank": 84}}, "total": 1135500, "prev_total": null}, {"key": "uid:1147494696000033", "name": "いちもっつ 1mo2", "days": {"mon": {"points": 6488486, "rank": 38}, "week": {"points": 6174496, "rank": 36}}, "total": 6488486, "prev_total": null}, {"key": "uid:1152970917000029", "name": "Maybach", "days": {"mon": {"points": 3637936, "rank": 54}, "week": {"points": 3637936, "rank": 49}}, "total": 3637936, "prev_total": null}, {"key": "uid:1156720439000031", "name": "幸運星    Lucky", "days": {"mon": {"points": 2347115, "rank": 62}, "week": {"points": 2347115, "rank": 59}}, "total": 2347115, "prev_total": null}, {"key": "uid:1166821822000057", "name": "A J A", "days": {"mon": {"points": 2161875, "rank": 67}, "week": {"points": 1631250, "rank": 72}}, "total": 2161875, "prev_total": null}, {"key": "uid:1166997472000024", "name": "Bsmetal", "days": {"mon": {"points": 24736251, "rank": 8}, "week": {"points": 24736251, "rank": 6}}, "total": 24736251, "prev_total": null}, {"key": "uid:1184317664000024", "name": "ぐでこまGUDECOMA", "days": {"mon": {"points": 4819688, "rank": 45}, "week": {"points": 3614063, "rank": 50}}, "total": 4819688, "prev_total": null}, {"key": "uid:1199328180000013", "name": "Euro R", "days": {"mon": {"points": 9963606, "rank": 29}, "week": {"points": 9963606, "rank": 27}}, "total": 9963606, "prev_total": null}, {"key": "uid:1203096286000033", "name": "senachun", "days": {"mon": {"points": 5764908, "rank": 39}, "week": {"points": 5363658, "rank": 38}}, "total": 5764908, "prev_total": null}, {"key": "uid:1203555140000029", "name": "JEFF ᴼʳᶻ", "days": {"mon": {"points": 4125938, "rank": 51}, "week": {"points": 4125938, "rank": 47}}, "total": 4125938, "prev_total": null}, {"key": "uid:1216597340000019", "name": "Shochi しょーち", "days": {"mon": {"points": 896250, "rank": 82}, "week": {"points": 896250, "rank": 81}}, "total": 896250, "prev_total": null}, {"key": "uid:1217052133000038", "name": "Ｃｈｕｍ", "days": {"mon": {"points": 5408109, "rank": 42}, "week": {"points": 4844434, "rank": 41}}, "total": 5408109, "prev_total": null}, {"key": "uid:1221487257000041", "name": "Uchiha Madaraෆ", "days": {"mon": {"points": 19410625, "rank": 15}, "week": {"points": 19348750, "rank": 15}}, "total": 19410625, "prev_total": null}, {"key": "uid:1227894464000065", "name": "hiro07x", "days": {"mon": {"points": 0, "rank": 96}}, "total": 0, "prev_total": null}, {"key": "uid:1237428740000033", "name": "ぷるーと pluto", "days": {"mon": {"points": 2036046, "rank": 69}, "week": {"points": 2036046, "rank": 66}}, "total": 2036046, "prev_total": null}, {"key": "uid:1238222372000059", "name": "ラピスLapis", "days": {"mon": {"points": 2176916, "rank": 65}, "week": {"points": 2176916, "rank": 63}}, "total": 2176916, "prev_total": null}, {"key": "uid:1248573230000019", "name": "もみじmomiji", "days": {"mon": {"points": 1828125, "rank": 71}, "week": {"points": 1828125, "rank": 68}}, "total": 1828125, "prev_total": null}, {"key": "uid:1252442166000008", "name": "カレーcurry", "days": {"mon": {"points": 12182943, "rank": 24}, "week": {"points": 12171693, "rank": 22}}, "total": 12182943, "prev_total": null}, {"key": "uid:1258909144000056", "name": "Hungry Piranha", "days": {"mon": {"points": 24950313, "rank": 6}, "week": {"points": 24950313, "rank": 5}}, "total": 24950313, "prev_total": null}, {"key": "uid:1259701734000020", "name": "Gorigori", "days": {"mon": {"points": 931500, "rank": 81}, "week": {"points": 931500, "rank": 80}}, "total": 931500, "prev_total": null}, {"key": "uid:1262256878000037", "name": "Remiorom3n", "days": {"mon": {"points": 75000, "rank": 85}, "week": {"points": 75000, "rank": 85}}, "total": 75000, "prev_total": null}, {"key": "uid:1271389166000031", "name": "Angelbaby", "days": {"mon": {"points": 43074726, "rank": 3}, "week": {"points": 43074726, "rank": 2}}, "total": 43074726, "prev_total": null}, {"key": "uid:1273120290000029", "name": "diuks is back", "days": {"mon": {"points": 19452875, "rank": 14}, "week": {"points": 19306625, "rank": 16}}, "total": 19452875, "prev_total": null}, {"key": "uid:1285529873000029", "name": "리퍼 Ripper2305Fku", "days": {"mon": {"points": 0, "rank": 89}}, "total": 0, "prev_total": null}, {"key": "uid:1287484644000068", "name": "YJie In The House", "days": {"mon": {"points": 18711875, "rank": 18}, "week": {"points": 18711875, "rank": 18}}, "total": 18711875, "prev_total": null}, {"key": "uid:1297422468000025", "name": "〆こま〆Coma〆", "days": {"mon": {"points": 0, "rank": 92}}, "total": 0, "prev_total": null}, {"key": "uid:1310436879000062", "name": "ゴゴMia", "days": {"mon": {"points": 7738262, "rank": 34}, "week": {"points": 7738262, "rank": 32}}, "total": 7738262, "prev_total": null}, {"key": "uid:1314140413000033", "name": "ボギー bogey", "days": {"mon": {"points": 2301548, "rank": 63}, "week": {"points": 2301548, "rank": 61}}, "total": 2301548, "prev_total": null}, {"key": "uid:1316893636000029", "name": "Priv4cy", "days": {"mon": {"points": 12739715, "rank": 23}, "week": {"points": 1522527, "rank": 74}}, "total": 12739715, "prev_total": null}, {"key": "uid:1323322183000013", "name": "Jennyෆジェニー", "days": {"mon": {"points": 4457250, "rank": 49}, "week": {"points": 4457250, "rank": 44}}, "total": 4457250, "prev_total": null}, {"key": "uid:1324626104000028", "name": "BlkBrd", "days": {"mon": {"points": 11926563, "rank": 25}, "week": {"points": 11731563, "rank": 23}}, "total": 11926563, "prev_total": null}, {"key": "uid:1325774351000029", "name": "KILLERCHUCK", "days": {"mon": {"points": 16894529, "rank": 21}, "week": {"points": 16894529, "rank": 20}}, "total": 16894529, "prev_total": null}, {"key": "uid:1328349358000009", "name": "coccoｺｯｺcocco", "days": {"mon": {"points": 22098994, "rank": 12}, "week": {"points": 21670999, "rank": 12}}, "total": 22098994, "prev_total": null}, {"key": "uid:1329848922000015", "name": "NoTypoyo", "days": {"mon": {"points": 7627188, "rank": 35}, "week": {"points": 7184688, "rank": 34}}, "total": 7627188, "prev_total": null}, {"key": "uid:1340871922000037", "name": "tyrant 暴君", "days": {"mon": {"points": 6600625, "rank": 37}, "week": {"points": 6600625, "rank": 35}}, "total": 6600625, "prev_total": null}, {"key": "uid:1352659091000015", "name": "공습 Airraid", "days": {"mon": {"points": 2394375, "rank": 61}, "week": {"points": 2394375, "rank": 58}}, "total": 2394375, "prev_total": null}, {"key": "uid:1356948346000031", "name": "xMALFOYx", "days": {"mon": {"points": 24415001, "rank": 10}, "week": {"points": 24415001, "rank": 9}}, "total": 24415001, "prev_total": null}, {"key": "uid:1359698021000032", "name": "まじゃん ᴍᴊ", "days": {"mon": {"points": 1683750, "rank": 73}, "week": {"points": 1683750, "rank": 71}}, "total": 1683750, "prev_total": null}, {"key": "uid:1360318538000031", "name": "Tiger Jaeny", "days": {"mon": {"points": 1335000, "rank": 76}, "week": {"points": 1335000, "rank": 76}}, "total": 1335000, "prev_total": null}, {"key": "uid:1362712705000063", "name": "osobaten", "days": {"mon": {"points": 0, "rank": 90}}, "total": 0, "prev_total": null}, {"key": "uid:1363106348000025", "name": "بلا بنطالOs", "days": {"mon": {"points": 0, "rank": 91}}, "total": 0, "prev_total": null}, {"key": "uid:1369251281000031", "name": "不在小心", "days": {"mon": {"points": 0, "rank": 88}}, "total": 0, "prev_total": null}, {"key": "uid:1374805536000031", "name": "Priv4cy Mini", "days": {"mon": {"points": 0, "rank": 87}}, "total": 0, "prev_total": null}, {"key": "uid:1383640594000021", "name": "三toshi三", "days": {"mon": {"points": 11043356, "rank": 27}, "week": {"points": 9972731, "rank": 26}}, "total": 11043356, "prev_total": null}, {"key": "uid:1383770633000022", "name": "ᴵᴺᴬ ErwinCan97", "days": {"mon": {"points": 16179972, "rank": 22}, "week": {"points": 16179972, "rank": 21}}, "total": 16179972, "prev_total": null}, {"key": "uid:1387353864000063", "name": "kakiokoかきおこ", "days": {"mon": {"points": 1296000, "rank": 77}, "week": {"points": 1296000, "rank": 77}}, "total": 1296000, "prev_total": null}, {"key": "uid:1388126046000009", "name": "shingoroo", "days": {"mon": {"points": 2910000, "rank": 59}, "week": {"points": 2857500, "rank": 54}}, "total": 2910000, "prev_total": null}, {"key": "uid:1395453193000029", "name": "yuureivivek", "days": {"mon": {"points": 22549688, "rank": 11}, "week": {"points": 22549688, "rank": 11}}, "total": 22549688, "prev_total": null}, {"key": "uid:1404180111000018", "name": "ごまgomaØ", "days": {"mon": {"points": 991875, "rank": 79}, "week": {"points": 991875, "rank": 78}}, "total": 991875, "prev_total": null}, {"key": "uid:1404501170000063", "name": "Hamtora はむとら", "days": {"mon": {"points": 18909186, "rank": 17}, "week": {"points": 18909186, "rank": 17}}, "total": 18909186, "prev_total": null}, {"key": "uid:1417080392000031", "name": "追追", "days": {"mon": {"points": 823125, "rank": 84}, "week": {"points": 823125, "rank": 83}}, "total": 823125, "prev_total": null}, {"key": "uid:1420760989000024", "name": "Hidepoko", "days": {"mon": {"points": 5294237, "rank": 43}, "week": {"points": 5294237, "rank": 39}}, "total": 5294237, "prev_total": null}, {"key": "uid:1430803285000024", "name": "ひろし510", "days": {"mon": {"points": 3488438, "rank": 55}, "week": {"points": 3390938, "rank": 52}}, "total": 3488438, "prev_total": null}, {"key": "uid:1431373246000029", "name": "말로MALO", "days": {"mon": {"points": 49235869, "rank": 2}, "week": {"points": 48965694, "rank": 1}}, "total": 49235869, "prev_total": null}, {"key": "uid:1439838066000052", "name": "M a k i m a", "days": {"mon": {"points": 25053438, "rank": 5}, "week": {"points": 24648438, "rank": 7}}, "total": 25053438, "prev_total": null}, {"key": "uid:1439972311000049", "name": "マスターさんmt", "days": {"mon": {"points": 8392031, "rank": 33}, "week": {"points": 8077198, "rank": 31}}, "total": 8392031, "prev_total": null}, {"key": "uid:1442918659000031", "name": "Neron L", "days": {"mon": {"points": 3010661, "rank": 58}, "week": {"points": 2610375, "rank": 55}}, "total": 3010661, "prev_total": null}, {"key": "uid:1443962312000061", "name": "Himaちぇる", "days": {"mon": {"points": 4054613, "rank": 52}, "week": {"points": 1811250, "rank": 69}}, "total": 4054613, "prev_total": null}, {"key": "uid:1453405263000063", "name": "kushin", "days": {"mon": {"points": 9370924, "rank": 31}, "week": {"points": 9352174, "rank": 29}}, "total": 9370924, "prev_total": null}, {"key": "uid:1455628428000034", "name": "vivitaro1 ビビ", "days": {"mon": {"points": 855000, "rank": 83}, "week": {"points": 855000, "rank": 82}}, "total": 855000, "prev_total": null}, {"key": "uid:1457209848000029", "name": "inuいぬぬ", "days": {"mon": {"points": 33488001, "rank": 4}, "week": {"points": 33488001, "rank": 4}}, "total": 33488001, "prev_total": null}, {"key": "uid:1462581425000013", "name": "TuNg", "days": {"mon": {"points": 21605314, "rank": 13}, "week": {"points": 21605314, "rank": 13}}, "total": 21605314, "prev_total": null}, {"key": "uid:1476913441000065", "name": "カミケンkamiken", "days": {"mon": {"points": 8559063, "rank": 32}, "week": {"points": 8559063, "rank": 30}}, "total": 8559063, "prev_total": null}, {"key": "uid:1478900257000065", "name": "天山tenzan", "days": {"mon": {"points": 2422113, "rank": 60}, "week": {"points": 2422113, "rank": 57}}, "total": 2422113, "prev_total": null}, {"key": "uid:1479171801000029", "name": "TirMcDohl", "days": {"mon": {"points": 17320647, "rank": 20}, "week": {"points": 17320647, "rank": 19}}, "total": 17320647, "prev_total": null}, {"key": "uid:1495191581000065", "name": "ryoyuiaya335ᵞ", "days": {"mon": {"points": 10817551, "rank": 28}, "week": {"points": 10772551, "rank": 25}}, "total": 10817551, "prev_total": null}, {"key": "uid:1497218222000038", "name": "mso", "days": {"mon": {"points": 18700994, "rank": 19}, "week": {"points": 2596619, "rank": 56}}, "total": 18700994, "prev_total": null}, {"key": "uid:1503282668000031", "name": "지방곰FB", "days": {"mon": {"points": 4350870, "rank": 50}, "week": {"points": 4350870, "rank": 45}}, "total": 4350870, "prev_total": null}, {"key": "uid:1506771645000063", "name": "yuzoyuzo", "days": {"mon": {"points": 0, "rank": 94}}, "total": 0, "prev_total": null}, {"key": "uid:1509769790000059", "name": "アセルス Asellus", "days": {"mon": {"points": 4987500, "rank": 44}, "week": {"points": 4987500, "rank": 40}}, "total": 4987500, "prev_total": null}, {"key": "uid:1517463970000047", "name": "CHICKENTOWN", "days": {"mon": {"points": 1580625, "rank": 74}, "week": {"points": 1569375, "rank": 73}}, "total": 1580625, "prev_total": null}, {"key": "uid:1536709605000031", "name": "いわぽよiwapoyo", "days": {"mon": {"points": 3727034, "rank": 53}, "week": {"points": 3727034, "rank": 48}}, "total": 3727034, "prev_total": null}, {"key": "uid:1552989887000031", "name": "Reback97", "days": {"mon": {"points": 24820938, "rank": 7}, "week": {"points": 24389688, "rank": 10}}, "total": 24820938, "prev_total": null}, {"key": "uid:1582105485000031", "name": "LuckyAlways999", "days": {"mon": {"points": 11358750, "rank": 26}, "week": {"points": 11358750, "rank": 24}}, "total": 11358750, "prev_total": null}, {"key": "uid:1637711069000029", "name": "우태ㅡWooTae", "days": {"mon": {"points": 0, "rank": 95}}, "total": 0, "prev_total": null}, {"key": "uid:1654812219000031", "name": "まっぴー mappy", "days": {"mon": {"points": 9559063, "rank": 30}, "week": {"points": 9559063, "rank": 28}}, "total": 9559063, "prev_total": null}, {"key": "uid:1699870024000031", "name": "MIZUSAWA NATSUMI", "days": {"mon": {"points": 4636405, "rank": 47}, "week": {"points": 4632655, "rank": 42}}, "total": 4636405, "prev_total": null}, {"key": "uid:1742083346000031", "name": "라영이", "days": {"mon": {"points": 1888125, "rank": 70}, "week": {"points": 1888125, "rank": 67}}, "total": 1888125, "prev_total": null}, {"key": "uid:1743644625000033", "name": "トンヌラ Tonnura", "days": {"mon": {"points": 1430625, "rank": 75}, "week": {"points": 1430625, "rank": 75}}, "total": 1430625, "prev_total": null}, {"key": "uid:1759478330000031", "name": "TaeTae jr", "days": {"mon": {"points": 0, "rank": 93}}, "total": 0, "prev_total": null}, {"key": "uid:1864743370000008", "name": "Yakko", "days": {"mon": {"points": 2150645, "rank": 68}, "week": {"points": 2150645, "rank": 65}}, "total": 2150645, "prev_total": null}]}], "last_capture": "2026-12-21T09:22:02.898000+00:00"};
+const EDIT = false;   // true only in the app on the leader's PC
 
-let sortKey = "total", sortAsc = false;
-
-// Theme: remembered choice, else the system setting.
-function applyTheme(t) {
-  document.documentElement.dataset.theme = t;
-  document.getElementById("theme").textContent = t === "dark" ? "\u2600 Light mode" : "\u263E Dark mode";
+/* ============================== helpers ============================== */
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num = n => n == null ? "\u2013" : Math.round(n).toLocaleString("en-US");
+function compact(n) {
+  if (n == null || isNaN(n)) return "\u2013";
+  const a = Math.abs(n);
+  if (a >= 1e9) return (n / 1e9).toFixed(2) + "B";
+  if (a >= 1e6) return (n / 1e6).toFixed(a >= 1e8 ? 0 : 1) + "M";
+  if (a >= 1e3) return (n / 1e3).toFixed(0) + "K";
+  return String(Math.round(n));
 }
-applyTheme(localStorage.getItem("lwm-theme") ||
-           (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
-document.getElementById("theme").onclick = () => {
-  const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-  localStorage.setItem("lwm-theme", t);
-  applyTheme(t);
-};
+const signed = n => n == null || isNaN(n) ? "\u2013" : `<span class="${n >= 0 ? "up" : "down"}">${n >= 0 ? "+" : "\u2212"}${compact(Math.abs(n))}</span>`;
+const pct = x => x == null || isNaN(x) ? "\u2013" : Math.round(x * 100) + "%";
+const DAYS = D.days;
+const DAY = {mon: "Mon", tue: "Tue", wed: "Wed", thu: "Thu", fri: "Fri", sat: "Sat"};
+const KIND = {push: "Push week", save: "Save week", normal: "Normal week"};
+const wdate = ws => new Date(ws + "T00:00:00").toLocaleDateString([], {day: "numeric", month: "short"});
+const wlabel = ws => `Week of ${wdate(ws)}`;
+const kindPill = k => `<span class="kind ${k}">${KIND[k] || k}</span>`;
+function empty(what, how) { return `<div class="empty"><div><b>${what}</b></div><div style="margin-top:6px">${how || ""}</div></div>`; }
 
-function status(points) {
+function status(points, target) {
+  if (!target) return {cls: "none", icon: "", text: "No target that day"};
   if (!points) return {cls: "missing", icon: "\u2013", text: "0 points / not in ranking"};
-  const pct = points / DATA.target;
-  if (pct >= 1) return {cls: "good", icon: "\u2713", text: "Target reached"};
-  if (pct >= 0.5) return {cls: "warning", icon: "!", text: "50-99% of target"};
+  if (points >= target) return {cls: "good", icon: "\u2713", text: "Target reached"};
+  if (points >= target * .5) return {cls: "warning", icon: "!", text: "50\u201399% of target"};
   return {cls: "critical", icon: "\u2715", text: "Below 50% of target"};
 }
+const badge = (p, t) => { const s = status(p, t); return `<span class="badge ${s.cls}" title="${s.text}">${s.icon}</span>`; };
 
-function init() {
-  document.getElementById("title").textContent = `[${DATA.alliance}] VS tracker`;
-  const sel = document.getElementById("week");
-  if (!DATA.weeks.length) {
-    document.querySelector(".card").innerHTML = '<div class="empty">No data yet. Run a capture first.</div>';
-    sel.hidden = true;
-    document.getElementById("filter").hidden = true;
-    return;
-  }
-  for (const w of DATA.weeks) {
-    const o = document.createElement("option");
-    o.value = w.week_start; o.textContent = "Week of " + w.week_start;
-    sel.appendChild(o);
-  }
-  sel.onchange = render;
-  document.getElementById("filter").oninput = render;
-  document.getElementById("legend").innerHTML =
-    `<span>Daily target <b style="color:var(--ink)">${compact(DATA.target)}</b></span>` +
-    ["good", "warning", "critical", "missing"].map(c => {
-      const s = status(c === "good" ? DATA.target : c === "warning" ? DATA.target * .6 : c === "critical" ? 1 : null);
-      return `<span><i class="badge ${s.cls}">${s.icon}</i>${s.text}</span>`;
-    }).join("");
-  if (DATA.last_capture) {
-    document.getElementById("subtitle").textContent =
-      "Last capture " + new Date(DATA.last_capture).toLocaleString();
-  }
-  render();
-}
-
-function render() {
-  const w = DATA.weeks.find(x => x.week_start === document.getElementById("week").value);
-  const q = document.getElementById("filter").value.trim().toLowerCase();
-  const days = w.elapsed_days;
-  const captured = new Set(w.captured_days);
-
-  const members = w.members.map(m => {
-    let atTarget = 0;
-    for (const d of days) {
-      const p = m.days[d]?.points;
-      if (captured.has(d) && p != null && p >= DATA.target) atTarget++;
-    }
-    return {...m, atTarget};
-  });
-
-  // Tiles
-  const total = members.reduce((a, m) => a + m.total, 0);
-  const prevTotal = members.reduce((a, m) => a + (m.prev_total || 0), 0);
-  const capDays = days.filter(d => captured.has(d));
-  const allDays = members.filter(m => capDays.length && m.atTarget === capDays.length).length;
-  const lastDay = capDays[capDays.length - 1];
-  const missing = lastDay ? members.filter(m => !(m.days[lastDay] && m.days[lastDay].points)).length : 0;
-  const below = lastDay ? members.filter(m => m.days[lastDay] && m.days[lastDay].points && m.days[lastDay].points < DATA.target).length : 0;
-  let delta = "";
-  if (prevTotal) {
-    const ch = (total - prevTotal) / prevTotal * 100;
-    delta = `<div class="delta"><span class="${ch >= 0 ? "up" : "down"}">${ch >= 0 ? "+" : ""}${ch.toFixed(1)}%</span> vs ${days.length < 6 ? "same days " : ""}last week</div>`;
-  }
-  document.getElementById("tiles").innerHTML = `
-    <div class="tile"><div class="label">Alliance VS points this week</div><div class="value">${compact(total)}</div>${delta}</div>
-    <div class="tile"><div class="label">Hit target every day so far</div><div class="value">${allDays} <span class="muted" style="font-size:16px">/ ${members.length}</span></div><div class="delta">${capDays.length} day(s) captured</div></div>
-    <div class="tile"><div class="label">Below target ${lastDay ? "on " + DAY_LABEL[lastDay] : ""}</div><div class="value">${below}</div><div class="delta">scored, but under ${compact(DATA.target)}</div></div>
-    <div class="tile"><div class="label">0 points ${lastDay ? "on " + DAY_LABEL[lastDay] : ""}</div><div class="value">${missing}</div><div class="delta">nothing scored that day</div></div>`;
-
-  // Table
-  const cols = [{key: "name", label: "Member"}, ...days.map(d => ({key: d, label: DAY_LABEL[d]})),
-                {key: "atTarget", label: "Days at target"}, {key: "total", label: "Week total"},
-                {key: "change", label: "vs last week"}];
-  const val = (m, k) => k === "name" ? m.name.toLowerCase() : k === "total" ? m.total
-    : k === "atTarget" ? m.atTarget : k === "change" ? (m.prev_total ? m.total - m.prev_total : -Infinity)
-    : (m.days[k]?.points ?? -1);
-  const shown = members.filter(m => !q || m.name.toLowerCase().includes(q))
-    .sort((a, b) => { const x = val(a, sortKey), y = val(b, sortKey);
-                      return (x < y ? -1 : x > y ? 1 : 0) * (sortAsc ? 1 : -1); });
-
-  const thead = document.querySelector("#table thead");
-  thead.innerHTML = "<tr>" + cols.map(c =>
-    `<th data-k="${c.key}" class="${c.key === sortKey ? "sorted" + (sortAsc ? " asc" : "") : ""}">${c.label}</th>`).join("") + "</tr>";
-  thead.querySelectorAll("th").forEach(th => th.onclick = () => {
-    const k = th.dataset.k;
-    if (sortKey === k) sortAsc = !sortAsc; else { sortKey = k; sortAsc = k === "name"; }
-    render();
-  });
-
-  document.querySelector("#table tbody").innerHTML = shown.map(m => {
-    const cells = days.map(d => {
-      if (!captured.has(d)) return `<td class="muted">no data</td>`;
-      const e = m.days[d];
-      const s = status(e ? e.points : null);
-      const tip = `${esc(m.name)} \u00b7 ${DAY_LABEL[d]}<br>` + (e
-        ? `${fmt(e.points)} points (${Math.round(e.points / DATA.target * 100)}% of target)<br>Rank ${e.rank} in alliance`
-        : "Not in the ranking: 0 points");
-      return `<td data-tip="${tip.replace(/"/g, "&quot;")}"><span class="cell">${e ? compact(e.points) : '<span class="muted">0</span>'}<i class="badge ${s.cls}" aria-label="${s.text}">${s.icon}</i></span></td>`;
-    }).join("");
-    let change = '<span class="muted">\u2013</span>';
-    if (m.prev_total) {
-      const ch = (m.total - m.prev_total) / m.prev_total * 100;
-      change = `<span class="${ch >= 0 ? "up" : "down"}">${ch >= 0 ? "+" : ""}${ch.toFixed(0)}%</span>`;
-    }
-    return `<tr><td class="name" title="${esc(m.name)}">${esc(m.name)}</td>${cells}
-      <td>${m.atTarget} / ${days.filter(d => captured.has(d)).length}</td>
-      <td><b>${compact(m.total)}</b></td><td>${change}</td></tr>`;
-  }).join("");
-
-  const notCaptured = days.filter(d => !captured.has(d));
-  document.getElementById("note").textContent =
-    `${shown.length} members shown. Members missing from a day's ranking (shown as \u2013) are listed if they appeared earlier this week or last week.` +
-    (notCaptured.length ? ` Not captured yet: ${notCaptured.map(d => DAY_LABEL[d]).join(", ")}.` : "") +
-    (w.has_weekly_tab ? "" : " Week totals are the sum of captured days.");
-}
-
-// Hover tooltip
-const tip = document.getElementById("tip");
+const tip = $("#tip");
 document.addEventListener("mousemove", e => {
-  const td = e.target.closest("td[data-tip]");
-  if (!td) { tip.style.display = "none"; return; }
-  tip.innerHTML = td.dataset.tip;
-  tip.style.display = "block";
-  const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8);
-  const y = e.clientY + 16 + tip.offsetHeight > innerHeight ? e.clientY - tip.offsetHeight - 10 : e.clientY + 16;
-  tip.style.left = x + "px"; tip.style.top = y + "px";
+  const el = e.target.closest("[data-tip]");
+  if (!el) { tip.style.display = "none"; return; }
+  tip.innerHTML = el.dataset.tip; tip.style.display = "block";
+  tip.style.left = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8) + "px";
+  tip.style.top = (e.clientY + 14) + "px";
 });
 
-init();
+/* Sortable table. cols: {key, label, sub, left, cls, fmt(row), val(row)} */
+function table(el, cols, rows, opt = {}) {
+  let sortKey = opt.sort || cols[0].key, asc = !!opt.asc;
+  const val = (r, c) => c.val ? c.val(r) : r[c.key];
+  function draw() {
+    const c0 = cols.find(c => c.key === sortKey);
+    const sorted = [...rows].sort((a, b) => {
+      const x = val(a, c0), y = val(b, c0);
+      if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1;
+      if (typeof x === "string") return asc ? x.localeCompare(y) : y.localeCompare(x);
+      return asc ? x - y : y - x;
+    });
+    el.innerHTML = `<div class="tablewrap"><table><thead><tr>${cols.map(c =>
+      `<th data-k="${c.key}" class="${c.left ? "l" : ""} ${c.key === sortKey ? "sorted" + (asc ? " asc" : "") : ""}">${c.label}${c.sub ? `<span class="t">${c.sub}</span>` : ""}</th>`).join("")}
+      </tr></thead><tbody>${sorted.map(r => `<tr class="${opt.onRow ? "click" : ""}" data-i="${rows.indexOf(r)}">${cols.map(c =>
+      `<td class="${c.left ? "l" : ""} ${typeof c.cls === "function" ? c.cls(r) : (c.cls || "")}">${c.fmt ? c.fmt(r) : esc(r[c.key] ?? "\u2013")}</td>`).join("")}</tr>`).join("")}
+      </tbody></table></div>`;
+    el.querySelectorAll("th").forEach(th => th.onclick = () => {
+      const k = th.dataset.k;
+      if (k === sortKey) asc = !asc; else { sortKey = k; asc = !!cols.find(c => c.key === k).left; }
+      draw();
+    });
+    if (opt.onRow) el.querySelectorAll("tbody tr").forEach(tr => tr.onclick = () => opt.onRow(rows[tr.dataset.i]));
+  }
+  draw();
+}
+
+/* ============================== data model ============================== */
+const WEEKS = D.weeks;                                  // newest first
+const byWeek = Object.fromEntries(WEEKS.map(w => [w.week_start, w]));
+const latest = WEEKS[0];
+// The day whose results are the newest in a week.
+const lastDay = w => w.captured_days.length ? w.captured_days[w.captured_days.length - 1] : null;
+// Points of a member on a captured day (0 if they're not in that day's list), null if the day wasn't captured.
+const pts = (w, m, d) => w.captured_days.includes(d) ? ((m.days[d] || {}).points || 0) : null;
+function memberWeek(w, m) {                              // summary of one member in one week
+  let hit = 0, judged = 0, missed = [];
+  for (const d of w.captured_days) {
+    const t = w.targets[d]; if (!t) continue;
+    judged++;
+    const p = pts(w, m, d);
+    if (p >= t) hit++; else missed.push(d);
+  }
+  const daily = w.captured_days.length ? w.captured_days.reduce((a, d) => a + pts(w, m, d), 0) / w.captured_days.length
+    : (w.has_weekly_tab ? m.total / Math.max(1, w.elapsed_days.length) : null);
+  return {hit, judged, missed, daily};
+}
+function weekSummary(w) {
+  const total = w.members.reduce((a, m) => a + (m.total || 0), 0);
+  let hit = 0, judged = 0;
+  const scoring = w.members.filter(m => m.total > 0).length;
+  for (const m of w.members) { const s = memberWeek(w, m); hit += s.hit; judged += s.judged; }
+  const prevTotal = w.members.reduce((a, m) => a + (m.prev_total || 0), 0);
+  return {total, hit, judged, rate: judged ? hit / judged : null, scoring, avg: scoring ? total / scoring : null,
+          prevTotal: w.members.some(m => m.prev_total != null) ? prevTotal : null};
+}
+// Every member over all weeks, keyed by their permanent id.
+function people() {
+  const P = {};
+  for (const w of [...WEEKS].reverse()) {             // oldest first, so the newest name wins
+    for (const m of w.members) {
+      const p = P[m.key] || (P[m.key] = {key: m.key, name: m.name, weeks: []});
+      p.name = m.name;
+      p.weeks.unshift({w, m, s: memberWeek(w, m)});
+    }
+  }
+  for (const p of Object.values(P)) {
+    const agg = kind => {
+      const ws = p.weeks.filter(x => !kind || x.w.kind === kind);
+      const dailies = ws.map(x => x.s.daily).filter(x => x != null);
+      const hit = ws.reduce((a, x) => a + x.s.hit, 0), judged = ws.reduce((a, x) => a + x.s.judged, 0);
+      return {n: ws.length, daily: dailies.length ? dailies.reduce((a, b) => a + b, 0) / dailies.length : null,
+              rate: judged ? hit / judged : null};
+    };
+    p.all = agg(null); p.push = agg("push"); p.save = agg("save");
+    p.effort = p.push.daily != null && p.save.daily ? p.push.daily / p.save.daily : null;
+    p.inLatest = latest && p.weeks[0].w === latest;
+  }
+  return P;
+}
+
+/* ============================== shell ============================== */
+const TABS = [["week", "This week"], ["below", "Below target"], ["weeks", "Weeks"], ["members", "Members"]];
+if (EDIT) TABS.push(["manage", "Manage"]);
+$("#tabs").innerHTML = TABS.map(([id, label]) => `<a href="#${id}" data-t="${id}">${label}</a>`).join("");
+$("#brandTag").textContent = `[${D.alliance}]`;
+$("#updated").textContent = D.last_capture ? "Updated " + new Date(D.last_capture).toLocaleString([], {dateStyle: "medium", timeStyle: "short"}) : "";
+function setTheme(dark) {
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  localStorage.setItem("lwm-theme", dark ? "dark" : "light");
+  $("#themeBtn").textContent = dark ? "\u2600 Light" : "\u263E Dark";
+  if (current === "weeks") route();
+}
+let current = null;
+$("#themeBtn").onclick = () => setTheme(document.documentElement.dataset.theme !== "dark");
+setTheme(document.documentElement.dataset.theme === "dark");
+const view = $("#view");
+function route() {
+  const [id, ...rest] = (location.hash.slice(1) || "week").split("/");
+  current = id;
+  document.querySelectorAll("#tabs a").forEach(a => a.classList.toggle("on", a.dataset.t === id));
+  (VIEWS[id] || VIEWS.week)(rest.map(decodeURIComponent));
+}
+addEventListener("hashchange", route);
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeDrawer(); });
+const weekSelect = (ws, id = "wsel") => `<select id="${id}">${WEEKS.map(w =>
+  `<option value="${w.week_start}" ${w.week_start === ws ? "selected" : ""}>${wlabel(w.week_start)}${w.kind !== "normal" ? " \u00b7 " + KIND[w.kind] : ""}</option>`).join("")}</select>`;
+const noData = () => { view.innerHTML = `<div class="card">${empty("No VS results yet", "Open Alliance Duel \u2192 Ranking in the game while the listener runs.")}</div>`; };
+
+const VIEWS = {};
+
+/* ---------------------------- This week ---------------------------- */
+VIEWS.week = ([ws]) => {
+  if (!latest) return noData();
+  const w = byWeek[ws] || latest;
+  const sum = weekSummary(w), ld = lastDay(w);
+  const ldHit = ld ? w.members.filter(m => pts(w, m, ld) >= w.targets[ld]).length : 0;
+  const zero = ld ? w.members.filter(m => !pts(w, m, ld)).length : 0;
+  const prev = byWeek[new Date(new Date(w.week_start + "T00:00:00Z").getTime() - 7 * 864e5).toISOString().slice(0, 10)];
+  view.innerHTML = `
+    <div class="head"><h1>${wlabel(w.week_start)}</h1>${kindPill(w.kind)}<div class="spacer"></div>${weekSelect(w.week_start)}</div>
+    ${w.note ? `<div class="calls"><b>Calls:</b>${esc(w.note)}</div>` : ""}
+    <div class="tiles">
+      <div class="tile"><div class="label">Alliance points</div><div class="value">${compact(sum.total)}</div>
+        <div class="delta">${sum.prevTotal != null ? `${signed(sum.total - sum.prevTotal)} vs last week, same days` : `${sum.scoring} members scored`}</div></div>
+      <div class="tile"><div class="label">Hit target on ${ld ? DAY[ld] : "\u2013"}</div><div class="value">${ldHit} <span class="muted" style="font-size:16px">/ ${w.members.length}</span></div>
+        <div class="delta">target ${ld ? compact(w.targets[ld]) : "\u2013"}</div></div>
+      <div class="tile"><div class="label">Below target on ${ld ? DAY[ld] : "\u2013"}</div><div class="value">${ld ? w.members.length - ldHit : "\u2013"}</div>
+        <div class="delta">${zero} with 0 points \u00b7 <a href="#below/${w.week_start}/${ld || ""}">see list</a></div></div>
+      <div class="tile"><div class="label">Targets hit this week</div><div class="value">${pct(sum.rate)}</div>
+        <div class="delta">${sum.hit} of ${sum.judged} member-days</div></div>
+    </div>
+    <div class="toolbar"><input type="search" id="q" placeholder="Find member"><span class="chip" id="fBelow">Below target only</span><span class="sub" id="cnt"></span></div>
+    <div class="card"><div class="legend">
+      <span><span class="badge good">\u2713</span>Target reached</span><span><span class="badge warning">!</span>50\u201399%</span>
+      <span><span class="badge critical">\u2715</span>Below 50%</span><span><span class="badge missing">\u2013</span>0 points / not in ranking</span>
+      <span class="muted">Grey day = not captured yet</span></div><div id="tbl"></div></div>`;
+  $("#wsel").onchange = e => location.hash = "#week/" + e.target.value;
+  let below = false;
+  const rows = w.members.map(m => {
+    const s = memberWeek(w, m);
+    return {...m, s, change: m.prev_total != null ? m.total - m.prev_total : null};
+  });
+  const draw = () => {
+    const q = $("#q").value.trim().toLowerCase();
+    const shown = rows.filter(r => (!q || r.name.toLowerCase().includes(q)) && (!below || r.s.missed.length));
+    $("#cnt").textContent = `${shown.length} members`;
+    table($("#tbl"), [
+      {key: "name", label: "Member", left: true, cls: "name", fmt: r => esc(r.name)},
+      ...DAYS.map(d => ({key: d, label: DAY[d], sub: w.targets[d] ? compact(w.targets[d]) : "no target",
+        cls: w.captured_days.includes(d) ? "" : "off", val: r => pts(w, r, d),
+        fmt: r => { const p = pts(w, r, d); return p == null ? "\u2013" : `<span class="cell">${compact(p)} ${badge(p, w.targets[d])}</span>`; }})),
+      {key: "hit", label: "Days hit", val: r => r.s.judged ? r.s.hit / r.s.judged : null, fmt: r => r.s.judged ? `${r.s.hit}/${r.s.judged}` : "\u2013"},
+      {key: "total", label: "Week total", fmt: r => `<b>${compact(r.total)}</b>`},
+      {key: "change", label: "vs last week", sub: "same days", fmt: r => signed(r.change)},
+    ], shown, {sort: "total", onRow: r => openMember(r.key)});
+  };
+  $("#q").oninput = draw;
+  $("#fBelow").onclick = e => { below = !below; e.target.classList.toggle("on", below); draw(); };
+  draw();
+};
+
+/* ---------------------------- Below target ---------------------------- */
+VIEWS.below = ([ws, day]) => {
+  if (!latest) return noData();
+  const w = byWeek[ws] || latest;
+  const d = w.captured_days.includes(day) ? day : lastDay(w);
+  const P = people();
+  const target = d ? w.targets[d] : 0;
+  const rows = d ? w.members.map(m => {
+    const p = pts(w, m, d);
+    // How often this member missed over their last 4 weeks (captured days with a target).
+    const hist = (P[m.key]?.weeks || []).slice(0, 4);
+    const missed = hist.reduce((a, x) => a + x.s.missed.length, 0), judged = hist.reduce((a, x) => a + x.s.judged, 0);
+    return {key: m.key, name: m.name, p, gap: target - p, share: target ? p / target : null, missed, judged,
+            weekMissed: memberWeek(w, m).missed.length};
+  }).filter(r => target && r.p < target) : [];
+  view.innerHTML = `
+    <div class="head"><h1>Below target</h1>${kindPill(w.kind)}<div class="spacer"></div>${weekSelect(w.week_start)}
+      <select id="dsel">${w.captured_days.map(x => `<option value="${x}" ${x === d ? "selected" : ""}>${DAY[x]} \u00b7 target ${compact(w.targets[x])}</option>`).join("")}</select></div>
+    ${w.note ? `<div class="calls"><b>Calls:</b>${esc(w.note)}</div>` : ""}
+    <div class="card"><div class="ch"><h2>${d ? `${rows.length} members below ${compact(target)} on ${DAY[d]}` : "No day captured this week"}</h2>
+      <div class="spacer"></div>${rows.length ? `<button class="btn" id="copy">Copy names for game mail</button>` : ""}</div>
+      <div id="tbl">${!d ? empty("Nothing to show", "Open Alliance Duel \u2192 Ranking in the game.") : !target ? empty("No target set for this day", EDIT ? "Set one on the Manage tab." : "") : rows.length ? "" : empty("Everybody hit the target \u{1F389}", "")}</div></div>`;
+  $("#wsel").onchange = e => location.hash = `#below/${e.target.value}`;
+  if ($("#dsel")) $("#dsel").onchange = e => location.hash = `#below/${w.week_start}/${e.target.value}`;
+  if (!rows.length) return;
+  table($("#tbl"), [
+    {key: "name", label: "Member", left: true, cls: "name", fmt: r => esc(r.name)},
+    {key: "p", label: "Points", fmt: r => `<span class="cell">${num(r.p)} ${badge(r.p, target)}</span>`},
+    {key: "gap", label: "Missing", fmt: r => `<span class="down">${compact(r.gap)}</span>`},
+    {key: "share", label: "% of target", fmt: r => `<span class="cell"><span class="bar-in" style="width:${Math.round((r.share || 0) * 60)}px;opacity:${r.share ? 1 : .25}"></span>${pct(r.share)}</span>`},
+    {key: "weekMissed", label: "Days missed", sub: "this week", fmt: r => `${r.weekMissed}`},
+    {key: "missed", label: "Missed lately", sub: "last 4 weeks", val: r => r.judged ? r.missed / r.judged : null,
+      fmt: r => r.judged ? `${r.missed} of ${r.judged} days` : "\u2013"},
+  ], rows, {sort: "gap", onRow: r => openMember(r.key)});
+  $("#copy").onclick = async () => {
+    const text = `Below ${compact(target)} on ${DAY[d]}: ` + rows.sort((a, b) => b.gap - a.gap).map(r => `${r.name} (${compact(r.p)})`).join(", ");
+    try { await navigator.clipboard.writeText(text); $("#copy").textContent = "Copied \u2713"; }
+    catch { prompt("Copy this:", text); }
+  };
+};
+
+/* ---------------------------- Weeks ---------------------------- */
+VIEWS.weeks = () => {
+  if (!latest) return noData();
+  const rows = WEEKS.map(w => ({w, ws: w.week_start, kind: w.kind, note: w.note, ...weekSummary(w), days: w.captured_days.length}));
+  view.innerHTML = `<div class="head"><h1>Weeks</h1><span class="sub">Every VS week so far. ${EDIT ? "Mark weeks as push or save on the Manage tab." : "Leaders mark weeks as push or save."}</span></div>
+    <div class="card"><div class="ch"><h2>Alliance points per week</h2><div class="spacer"></div>
+      <span class="sub" style="display:flex;gap:14px">${["push", "save", "normal"].map(k => kindPill(k)).join("")}</span></div>
+      <div class="chart" id="chart"></div></div>
+    <div class="card"><div id="tbl"></div></div>`;
+  // Bar chart, oldest left.
+  const data = [...rows].reverse(), W = 900, H = 220, pad = {l: 50, r: 10, t: 14, b: 26};
+  const max = Math.max(...data.map(r => r.total), 1);
+  const bw = Math.min(56, (W - pad.l - pad.r) / data.length - 6);
+  const x = i => pad.l + i * ((W - pad.l - pad.r) / data.length) + 3, y = v => pad.t + (H - pad.t - pad.b) * (1 - v / max);
+  const ticks = [0, .5, 1].map(f => max * f);
+  $("#chart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Alliance points per week">
+    ${ticks.map(t => `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y(t)}" y2="${y(t)}" stroke="var(--grid)"/><text x="${pad.l - 6}" y="${y(t) + 4}" font-size="11" text-anchor="end" fill="var(--ink-2)">${compact(t)}</text>`).join("")}
+    ${data.map((r, i) => `<g data-tip="<b>${wlabel(r.ws)}</b><br>${KIND[r.kind]}<br>${num(r.total)} points<br>targets hit ${pct(r.rate)}">
+      <rect x="${x(i)}" y="${y(r.total)}" width="${bw}" height="${Math.max(0, y(0) - y(r.total))}" rx="4" fill="var(--${r.kind})"/>
+      <rect x="${x(i) - 3}" y="${pad.t}" width="${bw + 6}" height="${H - pad.t - pad.b}" fill="transparent" style="cursor:pointer" onclick="location.hash='#week/${r.ws}'"/>
+      <text x="${x(i) + bw / 2}" y="${H - 8}" font-size="11" text-anchor="middle" fill="var(--ink-2)">${wdate(r.ws)}</text></g>`).join("")}
+  </svg>`;
+  table($("#tbl"), [
+    {key: "ws", label: "Week", left: true, fmt: r => `<b>${wlabel(r.ws)}</b>`},
+    {key: "kind", label: "Type", left: true, fmt: r => kindPill(r.kind)},
+    {key: "note", label: "Calls", left: true, cls: "name", fmt: r => `<span title="${esc(r.note)}">${esc(r.note) || "\u2013"}</span>`},
+    {key: "total", label: "Alliance points", fmt: r => compact(r.total)},
+    {key: "avg", label: "Avg per member", fmt: r => compact(r.avg)},
+    {key: "rate", label: "Targets hit", fmt: r => pct(r.rate)},
+    {key: "scoring", label: "Members scoring"},
+    {key: "days", label: "Days captured", fmt: r => `${r.days}/6${r.w.has_weekly_tab ? " + week" : ""}`},
+  ], rows, {sort: "ws", onRow: r => location.hash = "#week/" + r.ws});
+};
+
+/* ---------------------------- Members ---------------------------- */
+VIEWS.members = ([key]) => {
+  if (!latest) return noData();
+  const P = people();
+  const rows = Object.values(P).filter(p => p.inLatest);
+  const marked = WEEKS.some(w => w.kind === "push") && WEEKS.some(w => w.kind === "save");
+  view.innerHTML = `<div class="head"><h1>Members</h1><span class="sub">How each member scores over time, and in push weeks compared with save weeks.</span></div>
+    ${marked ? "" : `<div class="calls">Push and save columns fill in once weeks are marked as <b>push</b> and <b>save</b>${EDIT ? " (Manage tab)" : " by the leaders"}. The more weeks, the clearer the picture.</div>`}
+    <div class="toolbar"><input type="search" id="q" placeholder="Find member"><span class="sub" id="cnt"></span></div>
+    <div class="card"><div id="tbl"></div></div>`;
+  const draw = () => {
+    const q = $("#q").value.trim().toLowerCase();
+    const shown = rows.filter(r => !q || r.name.toLowerCase().includes(q));
+    $("#cnt").textContent = `${shown.length} members`;
+    table($("#tbl"), [
+      {key: "name", label: "Member", left: true, cls: "name", fmt: r => esc(r.name)},
+      {key: "nweeks", label: "Weeks", val: r => r.weeks.length, fmt: r => r.weeks.length},
+      {key: "avg", label: "Avg per day", sub: "all weeks", val: r => r.all.daily, fmt: r => compact(r.all.daily)},
+      {key: "rate", label: "Targets hit", sub: "all weeks", val: r => r.all.rate, fmt: r => pct(r.all.rate)},
+      {key: "pushd", label: "Push weeks", sub: "avg per day", val: r => r.push.daily, fmt: r => compact(r.push.daily)},
+      {key: "pushr", label: "Push weeks", sub: "targets hit", val: r => r.push.rate, fmt: r => pct(r.push.rate)},
+      {key: "saved", label: "Save weeks", sub: "avg per day", val: r => r.save.daily, fmt: r => compact(r.save.daily)},
+      {key: "effort", label: "Push effort", sub: "push \u00f7 save", val: r => r.effort,
+        fmt: r => r.effort == null ? "\u2013" : `<span data-tip="Scores ${r.effort.toFixed(1)}\u00d7 more per day in push weeks than in save weeks">${r.effort.toFixed(1)}\u00d7</span>`},
+      {key: "trend", label: "Last 8 weeks", val: r => r.weeks[0].m.total, fmt: r => spark(r)},
+    ], shown, {sort: "avg", onRow: r => openMember(r.key)});
+  };
+  $("#q").oninput = draw; draw();
+  if (key) openMember(key);
+};
+
+function spark(p) {
+  const ws = p.weeks.slice(0, 8).reverse(), W = 96, H = 22, max = Math.max(...ws.map(x => x.m.total), 1), bw = W / 8 - 2;
+  return `<svg width="${W}" height="${H}" style="vertical-align:middle">${ws.map((x, i) => {
+    const h = Math.max(1, x.m.total / max * (H - 2));
+    return `<rect x="${i * (bw + 2)}" y="${H - h}" width="${bw}" height="${h}" rx="2" fill="var(--${x.w.kind})" data-tip="${wlabel(x.w.week_start)} \u00b7 ${KIND[x.w.kind]}<br><b>${num(x.m.total)}</b>"/>`;
+  }).join("")}</svg>`;
+}
+
+function openMember(key) {
+  const p = people()[key];
+  if (!p) return;
+  const f = (l, v) => `<div><span class="muted">${l}</span><b>${v}</b></div>`;
+  $("#drawer").innerHTML = `<div class="dh"><h2>${esc(p.name)}</h2><div class="spacer"></div><button class="btn" id="dclose">Close</button></div>
+    <div class="kv">${f("Avg per day", compact(p.all.daily))}${f("Targets hit", pct(p.all.rate))}${f("Weeks tracked", p.weeks.length)}
+      ${f("Push weeks / day", compact(p.push.daily))}${f("Save weeks / day", compact(p.save.daily))}${f("Push effort", p.effort == null ? "\u2013" : p.effort.toFixed(1) + "\u00d7")}</div>
+    <div style="padding:0 6px 16px"><table><thead><tr><th class="l">Week</th>${DAYS.map(d => `<th>${DAY[d]}</th>`).join("")}<th>Total</th></tr></thead><tbody>
+    ${p.weeks.map(({w, m}) => `<tr><td class="l"><a href="#week/${w.week_start}">${wdate(w.week_start)}</a> ${w.kind !== "normal" ? kindPill(w.kind) : ""}</td>
+      ${DAYS.map(d => { const v = pts(w, m, d); return `<td class="${v == null ? "off" : ""}">${v == null ? "\u2013" : `<span class="cell">${compact(v)} ${badge(v, w.targets[d])}</span>`}</td>`; }).join("")}
+      <td><b>${compact(m.total)}</b></td></tr>`).join("")}</tbody></table></div>`;
+  $("#drawer").classList.add("open"); $("#scrim").classList.add("open");
+  $("#dclose").onclick = closeDrawer;
+}
+function closeDrawer() { $("#drawer").classList.remove("open"); $("#scrim").classList.remove("open"); }
+$("#scrim").onclick = closeDrawer;
+
+/* ---------------------------- Manage (leader's PC only) ---------------------------- */
+VIEWS.manage = ([ws]) => {
+  if (!EDIT) return VIEWS.week([]);
+  const options = [...new Set([...Object.keys(D.plans), ...WEEKS.map(w => w.week_start)])].sort().reverse();
+  ws = options.includes(ws) ? ws : D.current_week;
+  const plan = D.plans[ws] || byWeek[ws] || {kind: "normal", note: "", targets: Object.fromEntries(DAYS.map(d => [d, D.target]))};
+  let kind = plan.kind;
+  const M = v => v ? +(v / 1e6).toFixed(2) : 0;
+  view.innerHTML = `<div class="head"><h1>Manage</h1><span class="sub">Set the plan for a week. Saving updates the website too.</span></div>
+    <div class="card"><div class="cb"><div class="form">
+      <label class="f">Week<select id="msel">${options.map(o => `<option value="${o}" ${o === ws ? "selected" : ""}>${wlabel(o)}${o === D.current_week ? " (this week)" : o > D.current_week ? " (next week)" : ""}</option>`).join("")}</select></label>
+      <div class="f" style="display:grid;gap:6px;font-weight:600;font-size:13px">Type of week
+        <div class="seg" id="kseg">${["normal", "push", "save"].map(k => `<button type="button" data-k="${k}" class="${k === kind ? "on" : ""}">${KIND[k]}</button>`).join("")}</div>
+        <span class="sub" style="font-weight:400">Push: everybody goes all in. Save: hold speed-ups and resources for the next push. The Members tab compares how people score in each.</span></div>
+      <label class="f">Calls for this week<textarea id="note" placeholder="e.g. Save week: hit 7.2M every day, keep speed-ups for next week's push.">${esc(plan.note)}</textarea></label>
+      <div class="f" style="display:grid;gap:8px;font-weight:600;font-size:13px">Daily targets (millions of points; 0 = no target that day)
+        <div class="allday"><input id="all" type="number" min="0" step="0.1" placeholder="e.g. 7.2"><button class="btn" type="button" id="setAll">Use for every day</button></div>
+        <div class="days">${DAYS.map(d => `<label>${DAY[d]}<input type="number" min="0" step="0.1" data-d="${d}" value="${M(plan.targets[d])}"></label>`).join("")}</div></div>
+      <div style="display:flex;gap:12px;align-items:center"><button class="btn primary" id="save">Save plan</button><span id="msg"></span></div>
+    </div></div></div>`;
+  $("#msel").onchange = e => location.hash = "#manage/" + e.target.value;
+  $("#kseg").querySelectorAll("button").forEach(b => b.onclick = () => { kind = b.dataset.k; $("#kseg").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); });
+  $("#setAll").onclick = () => { const v = $("#all").value; if (v !== "") view.querySelectorAll("[data-d]").forEach(i => i.value = v); };
+  $("#save").onclick = async () => {
+    const targets = {};
+    view.querySelectorAll("[data-d]").forEach(i => { if (i.value !== "") targets[i.dataset.d] = Math.round(parseFloat(i.value) * 1e6); });
+    $("#save").disabled = true; $("#msg").textContent = "Saving\u2026";
+    try {
+      const r = await fetch("/api/week", {method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({week_start: ws, kind, note: $("#note").value, targets})});
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error || r.status);
+      sessionStorage.setItem("lwm-saved", `Saved. ${j.website ? "The website updates within a minute." : ""}`);
+      location.reload();
+    } catch (e) { $("#msg").innerHTML = `<span class="down">Not saved: ${esc(e.message)}</span>`; $("#save").disabled = false; }
+  };
+  const saved = sessionStorage.getItem("lwm-saved");
+  if (saved) { $("#msg").innerHTML = `<span class="saved">${esc(saved)}</span>`; sessionStorage.removeItem("lwm-saved"); }
+};
+
+route();
 </script>
 </body>
 </html>
