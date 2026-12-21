@@ -502,12 +502,74 @@ function openMember(key) {
 function closeDrawer() { $("#drawer").classList.remove("open"); $("#scrim").classList.remove("open"); }
 $("#scrim").onclick = closeDrawer;
 
+/* Excel (.xlsx) download without any library: a few XML files in an uncompressed zip. */
+function zipStore(files) {
+  const T = zipStore.t || (zipStore.t = Array.from({length: 256}, (_, n) => {
+    let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; }));
+  const crc = d => { let c = 0xFFFFFFFF; for (const b of d) c = T[(c ^ b) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  const enc = new TextEncoder(), parts = [], central = [];
+  let off = 0;
+  for (const f of files) {
+    const name = enc.encode(f.name), d = enc.encode(f.text), c = crc(d);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true);
+    h.setUint16(12, 0x21, true); h.setUint32(14, c, true); h.setUint32(18, d.length, true); h.setUint32(22, d.length, true);
+    h.setUint16(26, name.length, true);
+    parts.push(new Uint8Array(h.buffer), name, d);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true);
+    ch.setUint16(14, 0x21, true); ch.setUint32(16, c, true); ch.setUint32(20, d.length, true); ch.setUint32(24, d.length, true);
+    ch.setUint16(28, name.length, true); ch.setUint32(42, off, true);
+    central.push(new Uint8Array(ch.buffer), name);
+    off += 30 + name.length + d.length;
+  }
+  const size = central.reduce((a, x) => a + x.length, 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true);
+  e.setUint32(12, size, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...central, new Uint8Array(e.buffer)], {type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+}
+function xlsx(rows, sheetName, widths) {
+  const x = v => String(v ?? "").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "")
+    .replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+  const NS = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"', H = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+  const cells = rows.map((r, ri) => `<row r="${ri + 1}">${r.map((v, ci) => {
+    const ref = String.fromCharCode(65 + ci) + (ri + 1), st = ri === 0 ? ' s="1"' : typeof v === "number" && v >= 1000 ? ' s="2"' : "";
+    return typeof v === "number" ? `<c r="${ref}"${st}><v>${v}</v></c>` : `<c r="${ref}" t="inlineStr"${st}><is><t xml:space="preserve">${x(v)}</t></is></c>`;
+  }).join("")}</row>`).join("");
+  const name = String(sheetName).replace(/[\[\]:*?\/\\]/g, " ").slice(0, 31) || "Sheet1";
+  return zipStore([
+    {name: "[Content_Types].xml", text: H + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+      '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>' +
+      '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+      '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+      '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'},
+    {name: "_rels/.rels", text: H + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+    {name: "xl/workbook.xml", text: H + `<workbook ${NS} xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">` +
+      `<sheets><sheet name="${x(name)}" sheetId="1" r:id="rId1"/></sheets></workbook>`},
+    {name: "xl/_rels/workbook.xml.rels", text: H + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>' +
+      '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
+    {name: "xl/styles.xml", text: H + `<styleSheet ${NS}><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>` +
+      '<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>' +
+      '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>' +
+      '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+      '<cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>' +
+      '<xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs></styleSheet>'},
+    {name: "xl/worksheets/sheet1.xml", text: H + `<worksheet ${NS}><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>` +
+      `<cols>${widths.map((wd, i) => `<col min="${i + 1}" max="${i + 1}" width="${wd}" customWidth="1"/>`).join("")}</cols><sheetData>${cells}</sheetData></worksheet>`},
+  ]);
+}
+
 /* ---------------------------- Desert Storm ---------------------------- */
 const DS = D.ds || [];                                   // newest week first
 const dsTime = ms => ms ? new Date(ms).toLocaleString([], {weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZoneName: "short"}) : "\u2013";
 const MY_TZ = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { return ""; } })();
 const dsShort = ms => new Date(ms).toLocaleString([], {weekday: "short", hour: "2-digit", minute: "2-digit", timeZoneName: "short"});
 const TEAM = {1: "A", 2: "B"};
+const LIST = {all: "all", yes: "signed-up", no: "not-signed-up", A: "Team A", B: "Team B"};
+const TITLE = {all: "all members", yes: "signed up", no: "not signed up yet", A: "Team A", B: "Team B"};
+const FILE = {all: "all", yes: "signed-up", no: "not-signed-up", A: "team-a", B: "team-b"};
 VIEWS.ds = ([ws]) => {
   if (!DS.length) { view.innerHTML = `<div class="card">${empty("No Desert Storm data yet", "Open Desert Storm Battlefield in the game while the listener runs.")}</div>`; return; }
   const w = DS.find(x => x.week_start === ws) || DS[0];
@@ -540,7 +602,7 @@ VIEWS.ds = ([ws]) => {
     </div>
     <div class="toolbar"><input type="search" id="q" placeholder="Find member">
       ${[["all", "Everyone"], ["yes", "Signed up"], ["no", "Not signed up"], ["A", "Team A"], ["B", "Team B"]].map(([k, l]) => `<span class="chip" data-f="${k}">${l}</span>`).join("")}
-      <span class="sub" id="cnt"></span><div class="spacer"></div><button class="btn" id="copy">Copy names</button></div>
+      <span class="sub" id="cnt"></span><div class="spacer"></div><button class="btn" id="copy"></button><button class="btn" id="dl"></button></div>
     <div class="card"><div id="tbl"></div></div>
     <footer>From the game's Desert Storm Battlefield screen. Opening that screen in the game updates this list.</footer>`;
   if ($("#dsw")) $("#dsw").onchange = e => location.hash = "#ds/" + e.target.value;
@@ -551,6 +613,7 @@ VIEWS.ds = ([ws]) => {
     shown = P.filter(p => (!q || p.name.toLowerCase().includes(q)) && (f === "all" || (f === "yes" && p.signed_up) ||
       (f === "no" && !p.signed_up) || ((f === "A" || f === "B") && inTeam(p, f))));
     $("#cnt").textContent = `${shown.length} members`;
+    $("#copy").textContent = `Copy ${LIST[f]} names`; $("#dl").textContent = `Download ${LIST[f]} (Excel)`;
     table($("#tbl"), [
       {key: "name", label: "Member", left: true, cls: "name", fmt: r => esc(r.name) + (r.commander ? ` <span class="kind push">Commander</span>` : "")},
       {key: "power", label: "Power", fmt: r => compact(r.power)},
@@ -565,11 +628,25 @@ VIEWS.ds = ([ws]) => {
   };
   view.querySelectorAll("[data-f]").forEach(c => c.onclick = () => { f = c.dataset.f; draw(); });
   $("#q").oninput = draw;
+  // Exports follow the chosen filter: Team A exports Team A, Team B exports Team B, and so on.
+  const ordered = () => [...shown].sort((a, b) => (b.power || 0) - (a.power || 0));
   $("#copy").onclick = async () => {
-    const label = {all: "Members", yes: "Signed up", no: "Not signed up yet", A: "Team A", B: "Team B"}[f];
-    const text = `Desert Storm \u2014 ${label} (${shown.length}): ` + shown.map(p => p.name).join(", ");
+    const list = ordered();
+    const text = `Desert Storm ${wdate(w.week_start)} \u2014 ${TITLE[f]} (${list.length}):\n` + list.map((p, i) => `${i + 1}. ${p.name}`).join("\n");
     try { await navigator.clipboard.writeText(text); $("#copy").textContent = "Copied \u2713"; }
     catch { prompt("Copy this:", text); }
+  };
+  $("#dl").onclick = () => {
+    const plain = n => (teamAt[n] ? `Team ${teamAt[n]} ` : "") + (w.periods?.[n] ? dsTime(w.periods[n]) : `Time ${n}`);
+    const rows = [["#", "Name", "Team", "Signed up", "Battle times picked", "Power"]];
+    ordered().forEach((p, i) => rows.push([i + 1, p.name,
+      TEAM[p.team] ? `Team ${TEAM[p.team]}` : regTeams(p).map(L => "Team " + L).join(" or "),
+      p.signed_up ? "yes" : "no", p.times.map(plain).join(" / "), p.power || ""]));
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(xlsx(rows, TITLE[f], [5, 26, 16, 10, 52, 14]));
+    a.download = `desert-storm-${w.week_start}-${FILE[f]}.xlsx`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
   draw();
 };
