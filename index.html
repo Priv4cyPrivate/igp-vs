@@ -119,6 +119,7 @@
   .allday { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .form label.f input { padding: 8px 10px; border: 1px solid var(--axis); border-radius: 8px; background: var(--surface); font-size: 15px; font-weight: 400; }
   #newPw { max-width: 100%; }
+  #langSel { padding: 6px 8px; }
   .allday input { width: 110px; }
   .saved { color: var(--up); font-weight: 600; }
 
@@ -139,10 +140,11 @@
 <body>
 <header class="top">
   <div class="bar">
-    <div class="brand"><span class="tag" id="brandTag"></span> VS tracker</div>
+    <div class="brand"><span class="tag" id="brandTag" translate="no"></span> <span id="brandName">VS tracker</span></div>
     <span class="sub" id="updated"></span>
     <div class="spacer"></div>
     <button class="btn" id="offBtn" hidden></button>
+    <select id="langSel" class="btn" translate="no" aria-label="Language"></select>
     <button class="btn" id="themeBtn"></button>
   </div>
   <nav class="tabs" id="tabs"></nav>
@@ -152,6 +154,28 @@
 <aside class="drawer" id="drawer"></aside>
 <div id="tip"></div>
 
+<script>
+/* Languages: English is the source; the others come from this table. {0}, {1} are filled in. */
+const LANGS = [["en", "English"], ["ja", "日本語"], ["zh-CN", "简体中文"], ["zh-TW", "繁體中文"], ["ko", "한국어"]];
+const I18N = {"ja": {"+ weekly": "+ 週間", "VS tracker": "VSトラッカー","Updated {0}": "更新: {0}","☀ Light": "☀ ライト","☾ Dark": "☾ ダーク","This week": "今週","Below target": "目標未達","Weeks": "週ごと","Members": "メンバー","Desert Storm": "デザートストーム","Manage": "管理","Log in": "ログイン","{0} · Log out": "{0} · ログアウト","Week of {0}": "{0}の週","Push week": "プッシュ週","Save week": "セーブ週","Normal week": "通常週","Mon": "月曜","Tue": "火曜","Wed": "水曜","Thu": "木曜","Fri": "金曜","Sat": "土曜","No target that day": "この日は目標なし","0 points / not in ranking": "0ポイント/ランキング外","Target reached": "目標達成","50–99% of target": "目標の50–99%","Below 50% of target": "目標の50%未満","No VS results yet": "VSの結果はまだありません","Open Alliance Duel → Ranking in the game while the listener runs.": "記録中にゲームで「同盟対決 → ランキング」を開いてください。","Calls:": "指示:","Alliance points": "同盟ポイント","{0} vs last week, same days": "先週の同じ日数と比べて {0}","{0} members scored": "{0}人が得点","Hit target on {0}": "{0}の目標達成","target {0}": "目標 {0}","Below target on {0}": "{0}の目標未達","{0} with 0 points": "0ポイント {0}人","see list": "一覧を見る","Targets hit this week": "今週の目標達成率","{0} of {1} member-days": "{1}人日中 {0}","Find member": "メンバー検索","Below target only": "未達のみ","{0} members": "{0}人","Below 50%": "50%未満","Grey day = not captured yet": "グレーの日 = まだ記録なし","Member": "メンバー","no target": "目標なし","Days hit": "達成日数","Week total": "週合計","vs last week": "先週比","same days": "同じ日数","{0} · target {1}": "{0} · 目標 {1}","{0} members below {1} on {2}": "{2}に{1}未満: {0}人","No day captured this week": "今週はまだ記録された日がありません","Copy names for game mail": "ゲームメール用に名前をコピー","Nothing to show": "表示するものがありません","Open Alliance Duel → Ranking in the game.": "ゲームで「同盟対決 → ランキング」を開いてください。","No target set for this day": "この日の目標は未設定です","Set one on the Manage tab.": "「管理」タブで設定できます。","Everybody hit the target 🎉": "全員が目標達成 🎉","Points": "ポイント","Missing": "不足","% of target": "目標比","Days missed": "未達日数","this week": "今週","Missed lately": "最近の未達","last 4 weeks": "直近4週","{0} of {1} days": "{1}日中{0}日","Copied ✓": "コピーしました ✓","Copy this:": "これをコピー:","Below {0} on {1}: ": "{1}に{0}未満: ","Every VS week so far.": "これまでのすべてのVS週。","Mark weeks as push or save on the Manage tab.": "「管理」タブで週をプッシュ/セーブに設定できます。","Leaders mark weeks as push or save.": "幹部が週をプッシュ/セーブに設定します。","Alliance points per week": "週ごとの同盟ポイント","{0} points": "{0}ポイント","targets hit {0}": "目標達成 {0}","Week": "週","Type": "種類","Calls": "指示","Avg per member": "1人平均","Targets hit": "目標達成率","Members scoring": "得点メンバー","Days captured": "記録日数","How each member scores over time, and in push weeks compared with save weeks.": "各メンバーの推移と、プッシュ週とセーブ週の比較。","Push and save columns fill in once weeks are marked as push or save. The more weeks, the clearer the picture.": "週がプッシュ/セーブに設定されると、プッシュ・セーブの列が埋まります。週が多いほど正確になります。","Avg per day": "1日平均","all weeks": "全週","Push weeks": "プッシュ週","avg per day": "1日平均","targets hit": "目標達成率","Save weeks": "セーブ週","Push effort": "プッシュ度","push ÷ save": "プッシュ ÷ セーブ","Scores {0}× more per day in push weeks than in save weeks": "プッシュ週の1日の得点はセーブ週の{0}倍","Last 8 weeks": "直近8週","Close": "閉じる","Weeks tracked": "記録週数","Push weeks / day": "プッシュ週 / 日","Save weeks / day": "セーブ週 / 日","Total": "合計","You are the leader on this PC.": "このPCではリーダーです。","Logged in as {0}.": "{0}としてログイン中。","Saved plans show on the website for everyone.": "保存したプランは全員に表示されます。","(this week)": "(今週)","(next week)": "(来週)","Last changed by {0} {1}": "最終変更: {0} {1}","Type of week": "週の種類","Push: everybody goes all in. Save: hold speed-ups and resources for the next push. The Members tab compares how people score in each.": "プッシュ: 全員全力。セーブ: 加速と資源を次のプッシュまで温存。「メンバー」タブで両方の得点を比較できます。","Calls for this week": "今週の指示","e.g. Save week: hit 7.2M every day, keep speed-ups for next week's push.": "例: セーブ週。毎日720万、加速は来週のプッシュまで温存。","Daily targets (millions of points; 0 = no target that day)": "1日の目標(百万ポイント、0 = その日は目標なし)","Use for every day": "全日に適用","Save plan": "プランを保存","Saving…": "保存中…","Not saved: {0}": "保存できませんでした: {0}","Saved on this PC, but not online yet ({0}).": "このPCには保存済み、オンラインはまだです({0})。","Saved. Everyone sees it on the website now.": "保存しました。サイトで全員に表示されます。","Saved. The website updates within a minute.": "保存しました。サイトは1分以内に更新されます。","Saved. Everyone sees it now.": "保存しました。全員に表示されます。","the password was changed. Log in again with the new one": "パスワードが変更されました。新しいパスワードで再ログインしてください","Recent changes": "最近の変更","Loading…": "読み込み中…","No changes yet.": "まだ変更はありません。","Can't load changes: {0}": "変更を読み込めません: {0}","just now": "たった今","{0} min ago": "{0}分前","{0} h ago": "{0}時間前","For officers: set the week type, calls and daily targets. Ask the leader for the password.": "幹部向け: 週の種類・指示・1日の目標を設定できます。パスワードはリーダーに聞いてください。","Your name": "名前","your game name": "ゲーム内の名前","Password": "パスワード","Type your name, so others see who changed a plan.": "誰が変更したか分かるように名前を入力してください。","Checking…": "確認中…","Wrong password. Check it with the leader.": "パスワードが違います。リーダーに確認してください。","Can't reach the server. Try again in a moment.": "サーバーに接続できません。少し待ってから再試行してください。","Log out on this device?": "この端末でログアウトしますか?","No Desert Storm data yet": "デザートストームのデータはまだありません","Open Desert Storm Battlefield in the game while the listener runs.": "記録中にゲームでデザートストームの画面を開いてください。","Team {0}": "チーム{0}","Time {0}": "時間{0}","Team {0} battle": "チーム{0}の戦闘","registered for Team {0}": "人がチーム{0}に登録"," · team not locked by leaders yet": " · 幹部によるチーム確定はまだ"," · {0} set by leaders": " · 幹部が{0}人確定","checked {0}": "確認: {0}","times in your time zone": "時刻はあなたのタイムゾーン","Signed up": "登録済み","{0} not signed up": "未登録 {0}人","sign-up closes {0}": "登録締切 {0}","Signed up per battle time": "戦闘時間ごとの登録数","Everyone": "全員","Not signed up": "未登録","From the game's Desert Storm Battlefield screen. Opening that screen in the game updates this list.": "ゲームのデザートストーム画面から取得しています。ゲームでその画面を開くと、この一覧が更新されます。","Copy all names": "全員の名前をコピー","Copy signed-up names": "登録者の名前をコピー","Copy not-signed-up names": "未登録者の名前をコピー","Copy Team A names": "チームAの名前をコピー","Copy Team B names": "チームBの名前をコピー","Download all (Excel)": "全員をダウンロード (Excel)","Download signed-up (Excel)": "登録者をダウンロード (Excel)","Download not-signed-up (Excel)": "未登録者をダウンロード (Excel)","Download Team A (Excel)": "チームAをダウンロード (Excel)","Download Team B (Excel)": "チームBをダウンロード (Excel)","all members": "全メンバー","signed up": "登録済み","not signed up yet": "未登録","Commander": "指揮官","Power": "戦力","Team": "チーム","set by leaders": "幹部が確定"," or ": " または ","Battle times picked": "選んだ戦闘時間","Signed up lately": "最近の登録","{0} of {1}": "{1}回中{0}回","Desert Storm {0} — {1} ({2}):": "デザートストーム {0} — {1}({2}人):","Name": "名前","yes": "はい","no": "いいえ"},"zh-CN": {"+ weekly": "+ 周榜", "VS tracker": "VS 追踪","Updated {0}": "更新于 {0}","☀ Light": "☀ 浅色","☾ Dark": "☾ 深色","This week": "本周","Below target": "未达标","Weeks": "每周","Members": "成员","Desert Storm": "沙漠风暴","Manage": "管理","Log in": "登录","{0} · Log out": "{0} · 退出","Week of {0}": "{0} 起的一周","Push week": "冲刺周","Save week": "储备周","Normal week": "普通周","Mon": "周一","Tue": "周二","Wed": "周三","Thu": "周四","Fri": "周五","Sat": "周六","No target that day": "当天无目标","0 points / not in ranking": "0 分 / 未上榜","Target reached": "已达标","50–99% of target": "目标的 50–99%","Below 50% of target": "低于目标的 50%","No VS results yet": "暂无 VS 结果","Open Alliance Duel → Ranking in the game while the listener runs.": "记录运行时，在游戏中打开“联盟对决 → 排行榜”。","Calls:": "指示：","Alliance points": "联盟积分","{0} vs last week, same days": "对比上周同期 {0}","{0} members scored": "{0} 名成员得分","Hit target on {0}": "{0} 达标","target {0}": "目标 {0}","Below target on {0}": "{0} 未达标","{0} with 0 points": "{0} 人 0 分","see list": "查看名单","Targets hit this week": "本周达标率","{0} of {1} member-days": "{1} 人·天中 {0}","Find member": "查找成员","Below target only": "仅未达标","{0} members": "{0} 名成员","Below 50%": "低于 50%","Grey day = not captured yet": "灰色日期 = 尚未记录","Member": "成员","no target": "无目标","Days hit": "达标天数","Week total": "周总计","vs last week": "对比上周","same days": "同期","{0} · target {1}": "{0} · 目标 {1}","{0} members below {1} on {2}": "{2} 低于 {1}：{0} 人","No day captured this week": "本周尚无记录","Copy names for game mail": "复制名字（游戏邮件用）","Nothing to show": "暂无内容","Open Alliance Duel → Ranking in the game.": "在游戏中打开“联盟对决 → 排行榜”。","No target set for this day": "当天未设定目标","Set one on the Manage tab.": "可在“管理”页设定。","Everybody hit the target 🎉": "全员达标 🎉","Points": "积分","Missing": "差额","% of target": "达成率","Days missed": "未达标天数","this week": "本周","Missed lately": "近期未达标","last 4 weeks": "近 4 周","{0} of {1} days": "{1} 天中 {0} 天","Copied ✓": "已复制 ✓","Copy this:": "请复制：","Below {0} on {1}: ": "{1} 低于 {0}：","Every VS week so far.": "迄今所有 VS 周。","Mark weeks as push or save on the Manage tab.": "可在“管理”页将周设为冲刺或储备。","Leaders mark weeks as push or save.": "由管理层将周设为冲刺或储备。","Alliance points per week": "每周联盟积分","{0} points": "{0} 分","targets hit {0}": "达标 {0}","Week": "周","Type": "类型","Calls": "指示","Avg per member": "人均","Targets hit": "达标率","Members scoring": "得分成员","Days captured": "记录天数","How each member scores over time, and in push weeks compared with save weeks.": "每位成员的长期得分，以及冲刺周与储备周的对比。","Push and save columns fill in once weeks are marked as push or save. The more weeks, the clearer the picture.": "周被标记为冲刺或储备后，相应列会显示数据。周数越多越准确。","Avg per day": "日均","all weeks": "所有周","Push weeks": "冲刺周","avg per day": "日均","targets hit": "达标率","Save weeks": "储备周","Push effort": "冲刺力度","push ÷ save": "冲刺 ÷ 储备","Scores {0}× more per day in push weeks than in save weeks": "冲刺周日均得分是储备周的 {0} 倍","Last 8 weeks": "近 8 周","Close": "关闭","Weeks tracked": "记录周数","Push weeks / day": "冲刺周 / 日","Save weeks / day": "储备周 / 日","Total": "总计","You are the leader on this PC.": "你是这台电脑上的盟主。","Logged in as {0}.": "已登录：{0}。","Saved plans show on the website for everyone.": "保存的计划会对所有人显示。","(this week)": "（本周）","(next week)": "（下周）","Last changed by {0} {1}": "最后修改：{0} {1}","Type of week": "周类型","Push: everybody goes all in. Save: hold speed-ups and resources for the next push. The Members tab compares how people score in each.": "冲刺：全员全力。储备：把加速和资源留到下次冲刺。“成员”页会对比两者的得分。","Calls for this week": "本周指示","e.g. Save week: hit 7.2M every day, keep speed-ups for next week's push.": "例：储备周，每天 720 万，加速留到下周冲刺。","Daily targets (millions of points; 0 = no target that day)": "每日目标（百万分；0 = 当天无目标）","Use for every day": "应用到每天","Save plan": "保存计划","Saving…": "保存中…","Not saved: {0}": "未保存：{0}","Saved on this PC, but not online yet ({0}).": "已保存在本机，但尚未上传（{0}）。","Saved. Everyone sees it on the website now.": "已保存，所有人现在都能在网站上看到。","Saved. The website updates within a minute.": "已保存，网站将在一分钟内更新。","Saved. Everyone sees it now.": "已保存，所有人都能看到。","the password was changed. Log in again with the new one": "密码已更改，请用新密码重新登录","Recent changes": "最近修改","Loading…": "加载中…","No changes yet.": "暂无修改。","Can't load changes: {0}": "无法加载修改：{0}","just now": "刚刚","{0} min ago": "{0} 分钟前","{0} h ago": "{0} 小时前","For officers: set the week type, calls and daily targets. Ask the leader for the password.": "管理层专用：设定周类型、指示和每日目标。密码请向盟主索取。","Your name": "你的名字","your game name": "游戏内名字","Password": "密码","Type your name, so others see who changed a plan.": "请输入名字，方便大家知道是谁修改的。","Checking…": "验证中…","Wrong password. Check it with the leader.": "密码错误，请向盟主确认。","Can't reach the server. Try again in a moment.": "无法连接服务器，请稍后再试。","Log out on this device?": "在此设备上退出？","No Desert Storm data yet": "暂无沙漠风暴数据","Open Desert Storm Battlefield in the game while the listener runs.": "记录运行时，在游戏中打开沙漠风暴战场。","Team {0}": "{0} 队","Time {0}": "时段 {0}","Team {0} battle": "{0} 队战斗","registered for Team {0}": "人报名 {0} 队"," · team not locked by leaders yet": " · 管理层尚未锁定队伍"," · {0} set by leaders": " · 管理层已确定 {0} 人","checked {0}": "检查于 {0}","times in your time zone": "时间为你的时区","Signed up": "已报名","{0} not signed up": "{0} 人未报名","sign-up closes {0}": "报名截止 {0}","Signed up per battle time": "各战斗时段报名人数","Everyone": "全部","Not signed up": "未报名","From the game's Desert Storm Battlefield screen. Opening that screen in the game updates this list.": "数据来自游戏的沙漠风暴战场页面。在游戏中打开该页面即可更新此列表。","Copy all names": "复制全部名字","Copy signed-up names": "复制已报名名字","Copy not-signed-up names": "复制未报名名字","Copy Team A names": "复制 A 队名字","Copy Team B names": "复制 B 队名字","Download all (Excel)": "下载全部 (Excel)","Download signed-up (Excel)": "下载已报名 (Excel)","Download not-signed-up (Excel)": "下载未报名 (Excel)","Download Team A (Excel)": "下载 A 队 (Excel)","Download Team B (Excel)": "下载 B 队 (Excel)","all members": "全部成员","signed up": "已报名","not signed up yet": "尚未报名","Commander": "指挥官","Power": "战力","Team": "队伍","set by leaders": "管理层已确定"," or ": " 或 ","Battle times picked": "所选战斗时段","Signed up lately": "近期报名","{0} of {1}": "{1} 次中 {0} 次","Desert Storm {0} — {1} ({2}):": "沙漠风暴 {0} — {1}（{2} 人）：","Name": "名字","yes": "是","no": "否"},"zh-TW": {"+ weekly": "+ 週榜", "VS tracker": "VS 追蹤","Updated {0}": "更新於 {0}","☀ Light": "☀ 淺色","☾ Dark": "☾ 深色","This week": "本週","Below target": "未達標","Weeks": "每週","Members": "成員","Desert Storm": "沙漠風暴","Manage": "管理","Log in": "登入","{0} · Log out": "{0} · 登出","Week of {0}": "{0} 起的一週","Push week": "衝刺週","Save week": "儲備週","Normal week": "普通週","Mon": "週一","Tue": "週二","Wed": "週三","Thu": "週四","Fri": "週五","Sat": "週六","No target that day": "當天無目標","0 points / not in ranking": "0 分 / 未上榜","Target reached": "已達標","50–99% of target": "目標的 50–99%","Below 50% of target": "低於目標的 50%","No VS results yet": "暫無 VS 結果","Open Alliance Duel → Ranking in the game while the listener runs.": "記錄運行時，在遊戲中打開「聯盟對決 → 排行榜」。","Calls:": "指示：","Alliance points": "聯盟積分","{0} vs last week, same days": "對比上週同期 {0}","{0} members scored": "{0} 名成員得分","Hit target on {0}": "{0} 達標","target {0}": "目標 {0}","Below target on {0}": "{0} 未達標","{0} with 0 points": "{0} 人 0 分","see list": "查看名單","Targets hit this week": "本週達標率","{0} of {1} member-days": "{1} 人·天中 {0}","Find member": "查找成員","Below target only": "僅未達標","{0} members": "{0} 名成員","Below 50%": "低於 50%","Grey day = not captured yet": "灰色日期 = 尚未記錄","Member": "成員","no target": "無目標","Days hit": "達標天數","Week total": "週總計","vs last week": "對比上週","same days": "同期","{0} · target {1}": "{0} · 目標 {1}","{0} members below {1} on {2}": "{2} 低於 {1}：{0} 人","No day captured this week": "本週尚無記錄","Copy names for game mail": "複製名字（遊戲郵件用）","Nothing to show": "暫無內容","Open Alliance Duel → Ranking in the game.": "在遊戲中打開「聯盟對決 → 排行榜」。","No target set for this day": "當天未設定目標","Set one on the Manage tab.": "可在「管理」頁設定。","Everybody hit the target 🎉": "全員達標 🎉","Points": "積分","Missing": "差額","% of target": "達成率","Days missed": "未達標天數","this week": "本週","Missed lately": "近期未達標","last 4 weeks": "近 4 週","{0} of {1} days": "{1} 天中 {0} 天","Copied ✓": "已複製 ✓","Copy this:": "請複製：","Below {0} on {1}: ": "{1} 低於 {0}：","Every VS week so far.": "迄今所有 VS 週。","Mark weeks as push or save on the Manage tab.": "可在「管理」頁將週設為衝刺或儲備。","Leaders mark weeks as push or save.": "由管理層將週設為衝刺或儲備。","Alliance points per week": "每週聯盟積分","{0} points": "{0} 分","targets hit {0}": "達標 {0}","Week": "週","Type": "類型","Calls": "指示","Avg per member": "人均","Targets hit": "達標率","Members scoring": "得分成員","Days captured": "記錄天數","How each member scores over time, and in push weeks compared with save weeks.": "每位成員的長期得分，以及衝刺週與儲備週的對比。","Push and save columns fill in once weeks are marked as push or save. The more weeks, the clearer the picture.": "週被標記為衝刺或儲備後，相應欄會顯示資料。週數越多越準確。","Avg per day": "日均","all weeks": "所有週","Push weeks": "衝刺週","avg per day": "日均","targets hit": "達標率","Save weeks": "儲備週","Push effort": "衝刺力度","push ÷ save": "衝刺 ÷ 儲備","Scores {0}× more per day in push weeks than in save weeks": "衝刺週日均得分是儲備週的 {0} 倍","Last 8 weeks": "近 8 週","Close": "關閉","Weeks tracked": "記錄週數","Push weeks / day": "衝刺週 / 日","Save weeks / day": "儲備週 / 日","Total": "總計","You are the leader on this PC.": "你是這台電腦上的盟主。","Logged in as {0}.": "已登入：{0}。","Saved plans show on the website for everyone.": "儲存的計畫會對所有人顯示。","(this week)": "（本週）","(next week)": "（下週）","Last changed by {0} {1}": "最後修改：{0} {1}","Type of week": "週類型","Push: everybody goes all in. Save: hold speed-ups and resources for the next push. The Members tab compares how people score in each.": "衝刺：全員全力。儲備：把加速和資源留到下次衝刺。「成員」頁會對比兩者的得分。","Calls for this week": "本週指示","e.g. Save week: hit 7.2M every day, keep speed-ups for next week's push.": "例：儲備週，每天 720 萬，加速留到下週衝刺。","Daily targets (millions of points; 0 = no target that day)": "每日目標（百萬分；0 = 當天無目標）","Use for every day": "套用到每天","Save plan": "儲存計畫","Saving…": "儲存中…","Not saved: {0}": "未儲存：{0}","Saved on this PC, but not online yet ({0}).": "已儲存在本機，但尚未上傳（{0}）。","Saved. Everyone sees it on the website now.": "已儲存，所有人現在都能在網站上看到。","Saved. The website updates within a minute.": "已儲存，網站將在一分鐘內更新。","Saved. Everyone sees it now.": "已儲存，所有人都能看到。","the password was changed. Log in again with the new one": "密碼已更改，請用新密碼重新登入","Recent changes": "最近修改","Loading…": "載入中…","No changes yet.": "暫無修改。","Can't load changes: {0}": "無法載入修改：{0}","just now": "剛剛","{0} min ago": "{0} 分鐘前","{0} h ago": "{0} 小時前","For officers: set the week type, calls and daily targets. Ask the leader for the password.": "管理層專用：設定週類型、指示和每日目標。密碼請向盟主索取。","Your name": "你的名字","your game name": "遊戲內名字","Password": "密碼","Type your name, so others see who changed a plan.": "請輸入名字，方便大家知道是誰修改的。","Checking…": "驗證中…","Wrong password. Check it with the leader.": "密碼錯誤，請向盟主確認。","Can't reach the server. Try again in a moment.": "無法連線伺服器，請稍後再試。","Log out on this device?": "在此裝置上登出？","No Desert Storm data yet": "暫無沙漠風暴資料","Open Desert Storm Battlefield in the game while the listener runs.": "記錄運行時，在遊戲中打開沙漠風暴戰場。","Team {0}": "{0} 隊","Time {0}": "時段 {0}","Team {0} battle": "{0} 隊戰鬥","registered for Team {0}": "人報名 {0} 隊"," · team not locked by leaders yet": " · 管理層尚未鎖定隊伍"," · {0} set by leaders": " · 管理層已確定 {0} 人","checked {0}": "檢查於 {0}","times in your time zone": "時間為你的時區","Signed up": "已報名","{0} not signed up": "{0} 人未報名","sign-up closes {0}": "報名截止 {0}","Signed up per battle time": "各戰鬥時段報名人數","Everyone": "全部","Not signed up": "未報名","From the game's Desert Storm Battlefield screen. Opening that screen in the game updates this list.": "資料來自遊戲的沙漠風暴戰場頁面。在遊戲中打開該頁面即可更新此列表。","Copy all names": "複製全部名字","Copy signed-up names": "複製已報名名字","Copy not-signed-up names": "複製未報名名字","Copy Team A names": "複製 A 隊名字","Copy Team B names": "複製 B 隊名字","Download all (Excel)": "下載全部 (Excel)","Download signed-up (Excel)": "下載已報名 (Excel)","Download not-signed-up (Excel)": "下載未報名 (Excel)","Download Team A (Excel)": "下載 A 隊 (Excel)","Download Team B (Excel)": "下載 B 隊 (Excel)","all members": "全部成員","signed up": "已報名","not signed up yet": "尚未報名","Commander": "指揮官","Power": "戰力","Team": "隊伍","set by leaders": "管理層已確定"," or ": " 或 ","Battle times picked": "所選戰鬥時段","Signed up lately": "近期報名","{0} of {1}": "{1} 次中 {0} 次","Desert Storm {0} — {1} ({2}):": "沙漠風暴 {0} — {1}（{2} 人）：","Name": "名字","yes": "是","no": "否"},"ko": {"+ weekly": "+ 주간", "VS tracker": "VS 트래커","Updated {0}": "업데이트: {0}","☀ Light": "☀ 라이트","☾ Dark": "☾ 다크","This week": "이번 주","Below target": "목표 미달","Weeks": "주별","Members": "멤버","Desert Storm": "사막 폭풍","Manage": "관리","Log in": "로그인","{0} · Log out": "{0} · 로그아웃","Week of {0}": "{0} 주간","Push week": "푸시 주","Save week": "세이브 주","Normal week": "일반 주","Mon": "월","Tue": "화","Wed": "수","Thu": "목","Fri": "금","Sat": "토","No target that day": "이날은 목표 없음","0 points / not in ranking": "0점 / 순위 없음","Target reached": "목표 달성","50–99% of target": "목표의 50–99%","Below 50% of target": "목표의 50% 미만","No VS results yet": "아직 VS 결과가 없습니다","Open Alliance Duel → Ranking in the game while the listener runs.": "기록 중에 게임에서 '연맹 대결 → 랭킹'을 여세요.","Calls:": "지시:","Alliance points": "연맹 점수","{0} vs last week, same days": "지난주 같은 기간 대비 {0}","{0} members scored": "{0}명 득점","Hit target on {0}": "{0} 목표 달성","target {0}": "목표 {0}","Below target on {0}": "{0} 목표 미달","{0} with 0 points": "0점 {0}명","see list": "목록 보기","Targets hit this week": "이번 주 목표 달성률","{0} of {1} member-days": "{1}명·일 중 {0}","Find member": "멤버 찾기","Below target only": "미달만","{0} members": "{0}명","Below 50%": "50% 미만","Grey day = not captured yet": "회색 날짜 = 아직 기록 안 됨","Member": "멤버","no target": "목표 없음","Days hit": "달성 일수","Week total": "주간 합계","vs last week": "지난주 대비","same days": "같은 기간","{0} · target {1}": "{0} · 목표 {1}","{0} members below {1} on {2}": "{2} {1} 미만: {0}명","No day captured this week": "이번 주 기록된 날이 없습니다","Copy names for game mail": "게임 메일용 이름 복사","Nothing to show": "표시할 내용 없음","Open Alliance Duel → Ranking in the game.": "게임에서 '연맹 대결 → 랭킹'을 여세요.","No target set for this day": "이날 목표가 설정되지 않았습니다","Set one on the Manage tab.": "'관리' 탭에서 설정하세요.","Everybody hit the target 🎉": "모두 목표 달성 🎉","Points": "점수","Missing": "부족","% of target": "목표 대비","Days missed": "미달 일수","this week": "이번 주","Missed lately": "최근 미달","last 4 weeks": "최근 4주","{0} of {1} days": "{1}일 중 {0}일","Copied ✓": "복사됨 ✓","Copy this:": "복사하세요:","Below {0} on {1}: ": "{1} {0} 미만: ","Every VS week so far.": "지금까지의 모든 VS 주.","Mark weeks as push or save on the Manage tab.": "'관리' 탭에서 주를 푸시/세이브로 지정하세요.","Leaders mark weeks as push or save.": "간부가 주를 푸시/세이브로 지정합니다.","Alliance points per week": "주별 연맹 점수","{0} points": "{0}점","targets hit {0}": "목표 달성 {0}","Week": "주","Type": "유형","Calls": "지시","Avg per member": "1인 평균","Targets hit": "목표 달성률","Members scoring": "득점 멤버","Days captured": "기록 일수","How each member scores over time, and in push weeks compared with save weeks.": "멤버별 점수 추이와 푸시 주/세이브 주 비교.","Push and save columns fill in once weeks are marked as push or save. The more weeks, the clearer the picture.": "주가 푸시/세이브로 지정되면 해당 열이 채워집니다. 주가 많을수록 정확해집니다.","Avg per day": "일 평균","all weeks": "전체 주","Push weeks": "푸시 주","avg per day": "일 평균","targets hit": "목표 달성률","Save weeks": "세이브 주","Push effort": "푸시 강도","push ÷ save": "푸시 ÷ 세이브","Scores {0}× more per day in push weeks than in save weeks": "푸시 주에 세이브 주보다 하루 {0}배 득점","Last 8 weeks": "최근 8주","Close": "닫기","Weeks tracked": "기록 주 수","Push weeks / day": "푸시 주 / 일","Save weeks / day": "세이브 주 / 일","Total": "합계","You are the leader on this PC.": "이 PC에서 리더입니다.","Logged in as {0}.": "{0}(으)로 로그인됨.","Saved plans show on the website for everyone.": "저장한 계획은 모두에게 표시됩니다.","(this week)": "(이번 주)","(next week)": "(다음 주)","Last changed by {0} {1}": "마지막 변경: {0} {1}","Type of week": "주 유형","Push: everybody goes all in. Save: hold speed-ups and resources for the next push. The Members tab compares how people score in each.": "푸시: 모두 전력. 세이브: 가속과 자원을 다음 푸시까지 보관. '멤버' 탭에서 두 경우를 비교합니다.","Calls for this week": "이번 주 지시","e.g. Save week: hit 7.2M every day, keep speed-ups for next week's push.": "예: 세이브 주. 매일 720만, 가속은 다음 주 푸시까지 보관.","Daily targets (millions of points; 0 = no target that day)": "일일 목표 (백만 점, 0 = 그날 목표 없음)","Use for every day": "매일 적용","Save plan": "계획 저장","Saving…": "저장 중…","Not saved: {0}": "저장 실패: {0}","Saved on this PC, but not online yet ({0}).": "이 PC에 저장됨, 아직 온라인 아님 ({0}).","Saved. Everyone sees it on the website now.": "저장됨. 이제 모두에게 보입니다.","Saved. The website updates within a minute.": "저장됨. 1분 내에 사이트가 갱신됩니다.","Saved. Everyone sees it now.": "저장됨. 모두에게 보입니다.","the password was changed. Log in again with the new one": "비밀번호가 변경되었습니다. 새 비밀번호로 다시 로그인하세요","Recent changes": "최근 변경","Loading…": "불러오는 중…","No changes yet.": "아직 변경이 없습니다.","Can't load changes: {0}": "변경을 불러올 수 없음: {0}","just now": "방금","{0} min ago": "{0}분 전","{0} h ago": "{0}시간 전","For officers: set the week type, calls and daily targets. Ask the leader for the password.": "간부용: 주 유형, 지시, 일일 목표를 설정합니다. 비밀번호는 리더에게 문의하세요.","Your name": "이름","your game name": "게임 닉네임","Password": "비밀번호","Type your name, so others see who changed a plan.": "누가 변경했는지 알 수 있도록 이름을 입력하세요.","Checking…": "확인 중…","Wrong password. Check it with the leader.": "비밀번호가 틀렸습니다. 리더에게 확인하세요.","Can't reach the server. Try again in a moment.": "서버에 연결할 수 없습니다. 잠시 후 다시 시도하세요.","Log out on this device?": "이 기기에서 로그아웃할까요?","No Desert Storm data yet": "아직 사막 폭풍 데이터가 없습니다","Open Desert Storm Battlefield in the game while the listener runs.": "기록 중에 게임에서 사막 폭풍 전장을 여세요.","Team {0}": "{0}팀","Time {0}": "시간 {0}","Team {0} battle": "{0}팀 전투","registered for Team {0}": "명 {0}팀 등록"," · team not locked by leaders yet": " · 간부가 아직 팀을 확정하지 않음"," · {0} set by leaders": " · 간부 확정 {0}명","checked {0}": "확인: {0}","times in your time zone": "시간은 내 시간대 기준","Signed up": "등록함","{0} not signed up": "미등록 {0}명","sign-up closes {0}": "등록 마감 {0}","Signed up per battle time": "전투 시간별 등록 수","Everyone": "전체","Not signed up": "미등록","From the game's Desert Storm Battlefield screen. Opening that screen in the game updates this list.": "게임의 사막 폭풍 전장 화면에서 가져옵니다. 게임에서 그 화면을 열면 이 목록이 갱신됩니다.","Copy all names": "전체 이름 복사","Copy signed-up names": "등록자 이름 복사","Copy not-signed-up names": "미등록자 이름 복사","Copy Team A names": "A팀 이름 복사","Copy Team B names": "B팀 이름 복사","Download all (Excel)": "전체 다운로드 (Excel)","Download signed-up (Excel)": "등록자 다운로드 (Excel)","Download not-signed-up (Excel)": "미등록자 다운로드 (Excel)","Download Team A (Excel)": "A팀 다운로드 (Excel)","Download Team B (Excel)": "B팀 다운로드 (Excel)","all members": "전체 멤버","signed up": "등록함","not signed up yet": "미등록","Commander": "지휘관","Power": "전투력","Team": "팀","set by leaders": "간부 확정"," or ": " 또는 ","Battle times picked": "선택한 전투 시간","Signed up lately": "최근 등록","{0} of {1}": "{1}회 중 {0}회","Desert Storm {0} — {1} ({2}):": "사막 폭풍 {0} — {1} ({2}명):","Name": "이름","yes": "예","no": "아니오"}};
+function pickLang() {
+  const saved = localStorage.getItem("lwm-lang");
+  if (saved && LANGS.some(l => l[0] === saved)) return saved;
+  for (const x of navigator.languages || [navigator.language || "en"]) {
+    const l = String(x).toLowerCase();
+    if (l.startsWith("ja")) return "ja";
+    if (l.startsWith("ko")) return "ko";
+    if (/^zh-(tw|hk|mo)|hant/.test(l)) return "zh-TW";
+    if (l.startsWith("zh")) return "zh-CN";
+    if (l.startsWith("en")) return "en";
+  }
+  return "en";
+}
+let LANG = pickLang();
+document.documentElement.lang = LANG;
+const t = (k, ...a) => String((I18N[LANG] || {})[k] ?? k).replace(/\{(\d)\}/g, (_, i) => a[i] ?? "");
+const loc = () => LANG === "en" ? [] : LANG;
+</script>
 <script>
 "use strict";
 const D = {"alliance": "IGp", "target": 7200000, "current_week": "2026-12-21", "plans_api": "https://igp-vs-plans.igp-vs-plans.workers.dev", "site_url": "https://priv4cyprivate.github.io/igp-vs/", "today": "mon", "plans": {"2026-12-21": {"kind": "normal", "note": "", "updated_by": null, "updated_at": null, "targets": {"mon": 7200000, "tue": 7200000, "wed": 7200000, "thu": 7200000, "fri": 7200000, "sat": 7200000}, "custom_targets": []}, "2026-12-28": {"kind": "normal", "note": "", "updated_by": null, "updated_at": null, "targets": {"mon": 7200000, "tue": 7200000, "wed": 7200000, "thu": 7200000, "fri": 7200000, "sat": 7200000}, "custom_targets": []}}, "days": ["mon", "tue", "wed", "thu", "fri", "sat"], "weeks": [{"week_start": "2026-12-21", "kind": "normal", "note": "", "updated_by": null, "updated_at": null, "targets": {"mon": 7200000, "tue": 7200000, "wed": 7200000, "thu": 7200000, "fri": 7200000, "sat": 7200000}, "custom_targets": [], "elapsed_days": ["mon"], "captured_days": ["mon"], "has_weekly_tab": true, "members": [{"key": "uid:1010770407000063", "name": "pilotパイロット", "days": {"mon": {"points": 5035973, "rank": 54}, "week": {"points": 4248473, "rank": 46}}, "total": 5035973, "prev_total": null}, {"key": "uid:1016958604000026", "name": "紗栄香saeka", "days": {"mon": {"points": 54761990, "rank": 1}, "week": {"points": 41220240, "rank": 3}}, "total": 54761990, "prev_total": null}, {"key": "uid:1029505423000029", "name": "The Coin Man", "days": {"mon": {"points": 25708438, "rank": 10}, "week": {"points": 1781250, "rank": 70}}, "total": 25708438, "prev_total": null}, {"key": "uid:1055812295000029", "name": "老子Andy", "days": {"mon": {"points": 5536709, "rank": 51}, "week": {"points": 2311334, "rank": 60}}, "total": 5536709, "prev_total": null}, {"key": "uid:1074131882000018", "name": "さとSato", "days": {"mon": {"points": 5727841, "rank": 50}, "week": {"points": 5398376, "rank": 37}}, "total": 5727841, "prev_total": null}, {"key": "uid:1075792039000029", "name": "DJMAY", "days": {"mon": {"points": 3148458, "rank": 63}, "week": {"points": 3129708, "rank": 53}}, "total": 3148458, "prev_total": null}, {"key": "uid:1094575506000026", "name": "亗 DIABLO 亗", "days": {"mon": {"points": 19782046, "rank": 20}, "week": {"points": 19373296, "rank": 14}}, "total": 19782046, "prev_total": null}, {"key": "uid:1096704915000025", "name": "〆Libre Sammy〆", "days": {"mon": {"points": 5507941, "rank": 52}, "week": {"points": 3417316, "rank": 51}}, "total": 5507941, "prev_total": null}, {"key": "uid:1099483358000021", "name": "haruruna", "days": {"mon": {"points": 6666644, "rank": 44}, "week": {"points": 4611269, "rank": 43}}, "total": 6666644, "prev_total": null}, {"key": "uid:1102389789000033", "name": "orekin", "days": {"mon": {"points": 1677670, "rank": 82}, "week": {"points": 940795, "rank": 79}}, "total": 1677670, "prev_total": null}, {"key": "uid:1114615957000052", "name": "ZUNだもん", "days": {"mon": {"points": 8983751, "rank": 38}, "week": {"points": 75000, "rank": 86}}, "total": 8983751, "prev_total": null}, {"key": "uid:1117424351000029", "name": "ねごむ negomU", "days": {"mon": {"points": 2724375, "rank": 66}, "week": {"points": 2229375, "rank": 62}}, "total": 2724375, "prev_total": null}, {"key": "uid:1118040200000031", "name": "heidodol", "days": {"mon": {"points": 2579570, "rank": 68}, "week": {"points": 2170820, "rank": 64}}, "total": 2579570, "prev_total": null}, {"key": "uid:1127771477000031", "name": "linkinl", "days": {"mon": {"points": 7503125, "rank": 42}, "week": {"points": 7503125, "rank": 33}}, "total": 7503125, "prev_total": null}, {"key": "uid:1128559281000009", "name": "デスモイドDT", "days": {"mon": {"points": 24909974, "rank": 13}, "week": {"points": 24512474, "rank": 8}}, "total": 24909974, "prev_total": null}, {"key": "uid:1135326822000029", "name": "Sparkingball", "days": {"mon": {"points": 2910884, "rank": 65}, "week": {"points": 740500, "rank": 84}}, "total": 2910884, "prev_total": null}, {"key": "uid:1147494696000033", "name": "いちもっつ 1mo2", "days": {"mon": {"points": 6488486, "rank": 45}, "week": {"points": 6174496, "rank": 36}}, "total": 6488486, "prev_total": null}, {"key": "uid:1152970917000029", "name": "Maybach", "days": {"mon": {"points": 4054186, "rank": 60}, "week": {"points": 3637936, "rank": 49}}, "total": 4054186, "prev_total": null}, {"key": "uid:1156720439000031", "name": "幸運星    Lucky", "days": {"mon": {"points": 2347115, "rank": 73}, "week": {"points": 2347115, "rank": 59}}, "total": 2347115, "prev_total": null}, {"key": "uid:1166821822000057", "name": "A J A", "days": {"mon": {"points": 2161875, "rank": 75}, "week": {"points": 1631250, "rank": 72}}, "total": 2161875, "prev_total": null}, {"key": "uid:1166997472000024", "name": "Bsmetal", "days": {"mon": {"points": 24736251, "rank": 15}, "week": {"points": 24736251, "rank": 6}}, "total": 24736251, "prev_total": null}, {"key": "uid:1184317664000024", "name": "ぐでこまGUDECOMA", "days": {"mon": {"points": 4909688, "rank": 56}, "week": {"points": 3614063, "rank": 50}}, "total": 4909688, "prev_total": null}, {"key": "uid:1199328180000013", "name": "Euro R", "days": {"mon": {"points": 9963606, "rank": 34}, "week": {"points": 9963606, "rank": 27}}, "total": 9963606, "prev_total": null}, {"key": "uid:1203096286000033", "name": "senachun", "days": {"mon": {"points": 5764908, "rank": 49}, "week": {"points": 5363658, "rank": 38}}, "total": 5764908, "prev_total": null}, {"key": "uid:1203555140000029", "name": "JEFF ᴼʳᶻ", "days": {"mon": {"points": 4125938, "rank": 59}, "week": {"points": 4125938, "rank": 47}}, "total": 4125938, "prev_total": null}, {"key": "uid:1216597340000019", "name": "Shochi しょーち", "days": {"mon": {"points": 900000, "rank": 87}, "week": {"points": 896250, "rank": 81}}, "total": 900000, "prev_total": null}, {"key": "uid:1217052133000038", "name": "Ｃｈｕｍ", "days": {"mon": {"points": 6115793, "rank": 47}, "week": {"points": 4844434, "rank": 41}}, "total": 6115793, "prev_total": null}, {"key": "uid:1221487257000041", "name": "Uchiha Madaraෆ", "days": {"mon": {"points": 29362500, "rank": 6}, "week": {"points": 19348750, "rank": 15}}, "total": 29362500, "prev_total": null}, {"key": "uid:1227894464000065", "name": "hiro07x", "days": {"mon": {"points": 11678438, "rank": 30}}, "total": 11678438, "prev_total": null}, {"key": "uid:1237428740000033", "name": "ぷるーと pluto", "days": {"mon": {"points": 2036046, "rank": 76}, "week": {"points": 2036046, "rank": 66}}, "total": 2036046, "prev_total": null}, {"key": "uid:1238222372000059", "name": "ラピスLapis", "days": {"mon": {"points": 2639571, "rank": 67}, "week": {"points": 2176916, "rank": 63}}, "total": 2639571, "prev_total": null}, {"key": "uid:1248573230000019", "name": "もみじmomiji", "days": {"mon": {"points": 2574375, "rank": 69}, "week": {"points": 1828125, "rank": 68}}, "total": 2574375, "prev_total": null}, {"key": "uid:1252442166000008", "name": "カレーcurry", "days": {"mon": {"points": 12182943, "rank": 26}, "week": {"points": 12171693, "rank": 22}}, "total": 12182943, "prev_total": null}, {"key": "uid:1258909144000056", "name": "Hungry Piranha", "days": {"mon": {"points": 29299688, "rank": 7}, "week": {"points": 24950313, "rank": 5}}, "total": 29299688, "prev_total": null}, {"key": "uid:1259701734000020", "name": "Gorigori", "days": {"mon": {"points": 1749000, "rank": 78}, "week": {"points": 931500, "rank": 80}}, "total": 1749000, "prev_total": null}, {"key": "uid:1262256878000037", "name": "Remiorom3n", "days": {"mon": {"points": 75000, "rank": 90}, "week": {"points": 75000, "rank": 85}}, "total": 75000, "prev_total": null}, {"key": "uid:1271389166000031", "name": "Angelbaby", "days": {"mon": {"points": 43479726, "rank": 3}, "week": {"points": 43074726, "rank": 2}}, "total": 43479726, "prev_total": null}, {"key": "uid:1273120290000029", "name": "diuks is back", "days": {"mon": {"points": 20155063, "rank": 19}, "week": {"points": 19306625, "rank": 16}}, "total": 20155063, "prev_total": null}, {"key": "uid:1285529873000029", "name": "리퍼 Ripper2305Fku", "days": {"mon": {"points": 11853750, "rank": 28}}, "total": 11853750, "prev_total": null}, {"key": "uid:1287484644000068", "name": "YJie In The House", "days": {"mon": {"points": 18711875, "rank": 21}, "week": {"points": 18711875, "rank": 18}}, "total": 18711875, "prev_total": null}, {"key": "uid:1297422468000025", "name": "〆こま〆Coma〆", "days": {"mon": {"points": 1550625, "rank": 83}}, "total": 1550625, "prev_total": null}, {"key": "uid:1310436879000062", "name": "ゴゴMia", "days": {"mon": {"points": 7738262, "rank": 41}, "week": {"points": 7738262, "rank": 32}}, "total": 7738262, "prev_total": null}, {"key": "uid:1314140413000033", "name": "ボギー bogey", "days": {"mon": {"points": 2365298, "rank": 72}, "week": {"points": 2301548, "rank": 61}}, "total": 2365298, "prev_total": null}, {"key": "uid:1316893636000029", "name": "Priv4cy", "days": {"mon": {"points": 14310965, "rank": 25}, "week": {"points": 1522527, "rank": 74}}, "total": 14310965, "prev_total": null}, {"key": "uid:1323322183000013", "name": "Jennyෆジェニー", "days": {"mon": {"points": 4487250, "rank": 57}, "week": {"points": 4457250, "rank": 44}}, "total": 4487250, "prev_total": null}, {"key": "uid:1324626104000028", "name": "BlkBrd", "days": {"mon": {"points": 12009063, "rank": 27}, "week": {"points": 11731563, "rank": 23}}, "total": 12009063, "prev_total": null}, {"key": "uid:1325774351000029", "name": "KILLERCHUCK", "days": {"mon": {"points": 17310779, "rank": 23}, "week": {"points": 16894529, "rank": 20}}, "total": 17310779, "prev_total": null}, {"key": "uid:1328349358000009", "name": "coccoｺｯｺcocco", "days": {"mon": {"points": 27910932, "rank": 9}, "week": {"points": 21670999, "rank": 12}}, "total": 27910932, "prev_total": null}, {"key": "uid:1329848922000015", "name": "NoTypoyo", "days": {"mon": {"points": 8179688, "rank": 40}, "week": {"points": 7184688, "rank": 34}}, "total": 8179688, "prev_total": null}, {"key": "uid:1340871922000037", "name": "tyrant 暴君", "days": {"mon": {"points": 7013125, "rank": 43}, "week": {"points": 6600625, "rank": 35}}, "total": 7013125, "prev_total": null}, {"key": "uid:1352659091000015", "name": "공습 Airraid", "days": {"mon": {"points": 2403750, "rank": 71}, "week": {"points": 2394375, "rank": 58}}, "total": 2403750, "prev_total": null}, {"key": "uid:1356948346000031", "name": "xMALFOYx", "days": {"mon": {"points": 25507501, "rank": 11}, "week": {"points": 24415001, "rank": 9}}, "total": 25507501, "prev_total": null}, {"key": "uid:1359698021000032", "name": "まじゃん ᴍᴊ", "days": {"mon": {"points": 1702515, "rank": 81}, "week": {"points": 1683750, "rank": 71}}, "total": 1702515, "prev_total": null}, {"key": "uid:1360318538000031", "name": "Tiger Jaeny", "days": {"mon": {"points": 1747500, "rank": 79}, "week": {"points": 1335000, "rank": 76}}, "total": 1747500, "prev_total": null}, {"key": "uid:1362712705000063", "name": "osobaten", "days": {"mon": {"points": 0, "rank": 92}}, "total": 0, "prev_total": null}, {"key": "uid:1363106348000025", "name": "بلا بنطالOs", "days": {"mon": {"points": 0, "rank": 93}}, "total": 0, "prev_total": null}, {"key": "uid:1369251281000031", "name": "不在小心", "days": {"mon": {"points": 423750, "rank": 89}}, "total": 423750, "prev_total": null}, {"key": "uid:1374805536000031", "name": "Priv4cy Mini", "days": {"mon": {"points": 0, "rank": 91}}, "total": 0, "prev_total": null}, {"key": "uid:1383640594000021", "name": "三toshi三", "days": {"mon": {"points": 11727356, "rank": 29}, "week": {"points": 9972731, "rank": 26}}, "total": 11727356, "prev_total": null}, {"key": "uid:1383770633000022", "name": "ᴵᴺᴬ ErwinCan97", "days": {"mon": {"points": 16179972, "rank": 24}, "week": {"points": 16179972, "rank": 21}}, "total": 16179972, "prev_total": null}, {"key": "uid:1387353864000063", "name": "kakiokoかきおこ", "days": {"mon": {"points": 1296000, "rank": 85}, "week": {"points": 1296000, "rank": 77}}, "total": 1296000, "prev_total": null}, {"key": "uid:1388126046000009", "name": "shingoroo", "days": {"mon": {"points": 6398438, "rank": 46}, "week": {"points": 2857500, "rank": 54}}, "total": 6398438, "prev_total": null}, {"key": "uid:1395453193000029", "name": "yuureivivek", "days": {"mon": {"points": 28273126, "rank": 8}, "week": {"points": 22549688, "rank": 11}}, "total": 28273126, "prev_total": null}, {"key": "uid:1404180111000018", "name": "ごまgomaØ", "days": {"mon": {"points": 1288125, "rank": 86}, "week": {"points": 991875, "rank": 78}}, "total": 1288125, "prev_total": null}, {"key": "uid:1404501170000063", "name": "Hamtora はむとら", "days": {"mon": {"points": 24716686, "rank": 16}, "week": {"points": 18909186, "rank": 17}}, "total": 24716686, "prev_total": null}, {"key": "uid:1417080392000031", "name": "追追", "days": {"mon": {"points": 823125, "rank": 88}, "week": {"points": 823125, "rank": 83}}, "total": 823125, "prev_total": null}, {"key": "uid:1420760989000024", "name": "Hidepoko", "days": {"mon": {"points": 34208113, "rank": 4}, "week": {"points": 5294237, "rank": 39}}, "total": 34208113, "prev_total": null}, {"key": "uid:1430803285000024", "name": "ひろし510", "days": {"mon": {"points": 3904688, "rank": 62}, "week": {"points": 3390938, "rank": 52}}, "total": 3904688, "prev_total": null}, {"key": "uid:1431373246000029", "name": "말로MALO", "days": {"mon": {"points": 49235869, "rank": 2}, "week": {"points": 48965694, "rank": 1}}, "total": 49235869, "prev_total": null}, {"key": "uid:1439838066000052", "name": "M a k i m a", "days": {"mon": {"points": 25053438, "rank": 12}, "week": {"points": 24648438, "rank": 7}}, "total": 25053438, "prev_total": null}, {"key": "uid:1439972311000049", "name": "マスターさんmt", "days": {"mon": {"points": 9363281, "rank": 37}, "week": {"points": 8077198, "rank": 31}}, "total": 9363281, "prev_total": null}, {"key": "uid:1442918659000031", "name": "Neron L", "days": {"mon": {"points": 3010661, "rank": 64}, "week": {"points": 2610375, "rank": 55}}, "total": 3010661, "prev_total": null}, {"key": "uid:1443962312000061", "name": "Himaちぇる", "days": {"mon": {"points": 5971801, "rank": 48}, "week": {"points": 1811250, "rank": 69}}, "total": 5971801, "prev_total": null}, {"key": "uid:1453405263000063", "name": "kushin", "days": {"mon": {"points": 9370924, "rank": 36}, "week": {"points": 9352174, "rank": 29}}, "total": 9370924, "prev_total": null}, {"key": "uid:1455628428000034", "name": "vivitaro1 ビビ", "days": {"mon": {"points": 1713750, "rank": 80}, "week": {"points": 855000, "rank": 82}}, "total": 1713750, "prev_total": null}, {"key": "uid:1457209848000029", "name": "inuいぬぬ", "days": {"mon": {"points": 33893001, "rank": 5}, "week": {"points": 33488001, "rank": 4}}, "total": 33893001, "prev_total": null}, {"key": "uid:1462581425000013", "name": "TuNg", "days": {"mon": {"points": 21605314, "rank": 17}, "week": {"points": 21605314, "rank": 13}}, "total": 21605314, "prev_total": null}, {"key": "uid:1476913441000065", "name": "カミケンkamiken", "days": {"mon": {"points": 8973438, "rank": 39}, "week": {"points": 8559063, "rank": 30}}, "total": 8973438, "prev_total": null}, {"key": "uid:1478900257000065", "name": "天山tenzan", "days": {"mon": {"points": 2422113, "rank": 70}, "week": {"points": 2422113, "rank": 57}}, "total": 2422113, "prev_total": null}, {"key": "uid:1479171801000029", "name": "TirMcDohl", "days": {"mon": {"points": 17320647, "rank": 22}, "week": {"points": 17320647, "rank": 19}}, "total": 17320647, "prev_total": null}, {"key": "uid:1495191581000065", "name": "ryoyuiaya335ᵞ", "days": {"mon": {"points": 11658801, "rank": 31}, "week": {"points": 10772551, "rank": 25}}, "total": 11658801, "prev_total": null}, {"key": "uid:1497218222000038", "name": "mso", "days": {"mon": {"points": 21020865, "rank": 18}, "week": {"points": 2596619, "rank": 56}}, "total": 21020865, "prev_total": null}, {"key": "uid:1503282668000031", "name": "지방곰FB", "days": {"mon": {"points": 4350870, "rank": 58}, "week": {"points": 4350870, "rank": 45}}, "total": 4350870, "prev_total": null}, {"key": "uid:1506771645000063", "name": "yuzoyuzo", "days": {"mon": {"points": 0, "rank": 95}}, "total": 0, "prev_total": null}, {"key": "uid:1509769790000059", "name": "アセルス Asellus", "days": {"mon": {"points": 4987500, "rank": 55}, "week": {"points": 4987500, "rank": 40}}, "total": 4987500, "prev_total": null}, {"key": "uid:1517463970000047", "name": "CHICKENTOWN", "days": {"mon": {"points": 2272500, "rank": 74}, "week": {"points": 1569375, "rank": 73}}, "total": 2272500, "prev_total": null}, {"key": "uid:1536709605000031", "name": "いわぽよiwapoyo", "days": {"mon": {"points": 4008642, "rank": 61}, "week": {"points": 3727034, "rank": 48}}, "total": 4008642, "prev_total": null}, {"key": "uid:1552989887000031", "name": "Reback97", "days": {"mon": {"points": 24820938, "rank": 14}, "week": {"points": 24389688, "rank": 10}}, "total": 24820938, "prev_total": null}, {"key": "uid:1582105485000031", "name": "LuckyAlways999", "days": {"mon": {"points": 11358750, "rank": 32}, "week": {"points": 11358750, "rank": 24}}, "total": 11358750, "prev_total": null}, {"key": "uid:1637711069000029", "name": "우태ㅡWooTae", "days": {"mon": {"points": 0, "rank": 96}}, "total": 0, "prev_total": null}, {"key": "uid:1654812219000031", "name": "まっぴー mappy", "days": {"mon": {"points": 9559063, "rank": 35}, "week": {"points": 9559063, "rank": 28}}, "total": 9559063, "prev_total": null}, {"key": "uid:1699870024000031", "name": "MIZUSAWA NATSUMI", "days": {"mon": {"points": 5140780, "rank": 53}, "week": {"points": 4632655, "rank": 42}}, "total": 5140780, "prev_total": null}, {"key": "uid:1742083346000031", "name": "라영이", "days": {"mon": {"points": 1888125, "rank": 77}, "week": {"points": 1888125, "rank": 67}}, "total": 1888125, "prev_total": null}, {"key": "uid:1743644625000033", "name": "トンヌラ Tonnura", "days": {"mon": {"points": 1430625, "rank": 84}, "week": {"points": 1430625, "rank": 75}}, "total": 1430625, "prev_total": null}, {"key": "uid:1759478330000031", "name": "TaeTae jr", "days": {"mon": {"points": 0, "rank": 94}}, "total": 0, "prev_total": null}, {"key": "uid:1864743370000008", "name": "Yakko", "days": {"mon": {"points": 10784083, "rank": 33}, "week": {"points": 2150645, "rank": 65}}, "total": 10784083, "prev_total": null}]}], "ds": [{"week_start": "2026-12-21", "updated_at": "2026-12-21T12:17:34+00:00", "season": 7, "teams": {"A": {"period": 1, "start": 1798196400000, "end": 1798198200000, "prep": 1798196100000, "assigned": 0}, "B": {"period": 3, "start": 1798246800000, "end": 1798248600000, "prep": 1798246500000, "assigned": 0}}, "periods": {"1": 1798196400000, "3": 1798246800000}, "signup_close": 1798077600000, "two_teams": true, "players": [{"uid": "1010770407000063", "name": "pilotパイロット", "power": 415991958, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1016958604000026", "name": "紗栄香saeka", "power": 360456193, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1029505423000029", "name": "The Coin Man", "power": 402104403, "signed_up": true, "times": [1], "team": 0, "state": 0, "commander": false}, {"uid": "1055812295000029", "name": "老子Andy", "power": 498140089, "signed_up": true, "times": [1], "team": 0, "state": 0, "commander": false}, {"uid": "1074131882000018", "name": "さとSato", "power": 533372830, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1075792039000029", "name": "DJMAY", "power": 521710595, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1094575506000026", "name": "亗 DIABLO 亗", "power": 412785516, "signed_up": true, "times": [3], "team": 0, "state": 0, "commander": false}, {"uid": "1096704915000025", "name": "〆Libre Sammy〆", "power": 444402694, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1099483358000021", "name": "haruruna", "power": 411585560, "signed_up": true, "times": [1], "team": 0, "state": 0, "commander": false}, {"uid": "1102389789000033", "name": "orekin", "power": 388484874, "signed_up": true, "times": [3], "team": 0, "state": 0, "commander": false}, {"uid": "1114615957000052", "name": "ZUNだもん", "power": 368997298, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1117424351000029", "name": "ねごむ negomU", "power": 384997037, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1118040200000031", "name": "heidodol", "power": 306339270, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1127771477000031", "name": "linkinl", "power": 452972065, "signed_up": true, "times": [3], "team": 0, "state": 0, "commander": false}, {"uid": "1128559281000009", "name": "デスモイドDT", "power": 474820818, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1135326822000029", "name": "Sparkingball", "power": 209972886, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1147494696000033", "name": "いちもっつ 1mo2", "power": 384375374, "signed_up": true, "times": [1], "team": 0, "state": 0, "commander": false}, {"uid": "1152970917000029", "name": "Maybach", "power": 377025764, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1156720439000031", "name": "幸運星    Lucky", "power": 345381699, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1166821822000057", "name": "A J A", "power": 452121358, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1166997472000024", "name": "Bsmetal", "power": 448385491, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1184317664000024", "name": "ぐでこまGUDECOMA", "power": 400920629, "signed_up": true, "times": [3], "team": 0, "state": 0, "commander": false}, {"uid": "1199328180000013", "name": "Euro R", "power": 388432925, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1203096286000033", "name": "senachun", "power": 422351283, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1203555140000029", "name": "JEFF ᴼʳᶻ", "power": 494795420, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1216597340000019", "name": "Shochi しょーち", "power": 460370833, "signed_up": true, "times": [1], "team": 0, "state": 0, "commander": false}, {"uid": "1217052133000038", "name": "Ｃｈｕｍ", "power": 436000468, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1221487257000041", "name": "Uchiha Madaraෆ", "power": 433853789, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1227894464000065", "name": "hiro07x", "power": 444417430, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1237428740000033", "name": "ぷるーと pluto", "power": 474498696, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1238222372000059", "name": "ラピスLapis", "power": 439246279, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1248573230000019", "name": "もみじmomiji", "power": 451724669, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1252442166000008", "name": "カレーcurry", "power": 411500401, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1258909144000056", "name": "Hungry Piranha", "power": 399187866, "signed_up": true, "times": [1, 3], "team": 0, "state": 0, "commander": false}, {"uid": "1259701734000020", "name": "Gorigori", "power": 403804143, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1262256878000037", "name": "Remiorom3n", "power": 363341435, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1271389166000031", "name": "Angelbaby", "power": 386244760, "signed_up": true, "times": [1, 2, 3], "team": 0, "state": 0, "commander": false}, {"uid": "1273120290000029", "name": "diuks is back", "power": 423788701, "signed_up": true, "times": [1], "team": 0, "state": 0, "commander": false}, {"uid": "1285529873000029", "name": "리퍼 Ripper2305Fku", "power": 334170462, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1287484644000068", "name": "YJie In The House", "power": 417485258, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1297422468000025", "name": "〆こま〆Coma〆", "power": 481077516, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1310436879000062", "name": "ゴゴMia", "power": 388431908, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1314140413000033", "name": "ボギー bogey", "power": 398423300, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1316893636000029", "name": "Priv4cy", "power": 475810430, "signed_up": true, "times": [1], "team": 0, "state": 0, "commander": false}, {"uid": "1323322183000013", "name": "Jennyෆジェニー", "power": 464627184, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1324626104000028", "name": "BlkBrd", "power": 482319920, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1325774351000029", "name": "KILLERCHUCK", "power": 389147122, "signed_up": true, "times": [3], "team": 0, "state": 0, "commander": false}, {"uid": "1328349358000009", "name": "coccoｺｯｺcocco", "power": 413121846, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1329848922000015", "name": "NoTypoyo", "power": 471982108, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1340871922000037", "name": "tyrant 暴君", "power": 348151509, "signed_up": true, "times": [3], "team": 0, "state": 0, "commander": false}, {"uid": "1352659091000015", "name": "공습 Airraid", "power": 463382003, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1356948346000031", "name": "xMALFOYx", "power": 383388818, "signed_up": true, "times": [3], "team": 0, "state": 0, "commander": false}, {"uid": "1359698021000032", "name": "まじゃん ᴍᴊ", "power": 374434470, "signed_up": true, "times": [1, 3], "team": 0, "state": 0, "commander": false}, {"uid": "1360318538000031", "name": "Tiger Jaeny", "power": 399106476, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1362712705000063", "name": "osobaten", "power": 302725131, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1363106348000025", "name": "بلا بنطالOs", "power": 425106970, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1369251281000031", "name": "不在小心", "power": 382107918, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1374805536000031", "name": "Priv4cy Mini", "power": 276232839, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1383640594000021", "name": "三toshi三", "power": 392097215, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1383770633000022", "name": "ᴵᴺᴬ ErwinCan97", "power": 397641859, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1387353864000063", "name": "kakiokoかきおこ", "power": 414760549, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1388126046000009", "name": "shingoroo", "power": 435451839, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1395453193000029", "name": "yuureivivek", "power": 451007563, "signed_up": true, "times": [3], "team": 0, "state": 0, "commander": false}, {"uid": "1404180111000018", "name": "ごまgomaØ", "power": 506124241, "signed_up": true, "times": [1], "team": 0, "state": 0, "commander": false}, {"uid": "1404501170000063", "name": "Hamtora はむとら", "power": 351683237, "signed_up": true, "times": [1], "team": 0, "state": 0, "commander": false}, {"uid": "1417080392000031", "name": "追追", "power": 327132700, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1420760989000024", "name": "Hidepoko", "power": 392553744, "signed_up": true, "times": [1], "team": 0, "state": 0, "commander": false}, {"uid": "1430803285000024", "name": "ひろし510", "power": 503402248, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1431373246000029", "name": "말로MALO", "power": 365009600, "signed_up": true, "times": [1, 2, 3], "team": 0, "state": 0, "commander": false}, {"uid": "1439838066000052", "name": "M a k i m a", "power": 441073921, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1439972311000049", "name": "マスターさんmt", "power": 460578342, "signed_up": true, "times": [1], "team": 0, "state": 0, "commander": false}, {"uid": "1442918659000031", "name": "Neron L", "power": 408585856, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1443962312000061", "name": "Himaちぇる", "power": 451732115, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1453405263000063", "name": "kushin", "power": 426641815, "signed_up": true, "times": [3], "team": 0, "state": 0, "commander": false}, {"uid": "1455628428000034", "name": "vivitaro1 ビビ", "power": 391386241, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1457209848000029", "name": "inuいぬぬ", "power": 432870939, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1462581425000013", "name": "TuNg", "power": 411845117, "signed_up": true, "times": [1, 3], "team": 0, "state": 0, "commander": false}, {"uid": "1476913441000065", "name": "カミケンkamiken", "power": 417889758, "signed_up": true, "times": [1], "team": 0, "state": 0, "commander": false}, {"uid": "1478900257000065", "name": "天山tenzan", "power": 364759329, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1479171801000029", "name": "TirMcDohl", "power": 404833055, "signed_up": true, "times": [3], "team": 0, "state": 0, "commander": false}, {"uid": "1495191581000065", "name": "ryoyuiaya335ᵞ", "power": 383418414, "signed_up": true, "times": [1], "team": 0, "state": 0, "commander": false}, {"uid": "1497218222000038", "name": "mso", "power": 459283902, "signed_up": true, "times": [3], "team": 0, "state": 0, "commander": false}, {"uid": "1503282668000031", "name": "지방곰FB", "power": 375563910, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1506771645000063", "name": "yuzoyuzo", "power": 507386520, "signed_up": true, "times": [1], "team": 0, "state": 0, "commander": false}, {"uid": "1509769790000059", "name": "アセルス Asellus", "power": 359895466, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1517463970000047", "name": "CHICKENTOWN", "power": 418596534, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1536709605000031", "name": "いわぽよiwapoyo", "power": 757559997, "signed_up": false, "times": [], "team": 1, "state": 1, "commander": false}, {"uid": "1552989887000031", "name": "Reback97", "power": 400038713, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1582105485000031", "name": "LuckyAlways999", "power": 369802307, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1637711069000029", "name": "우태ㅡWooTae", "power": 452197201, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1654812219000031", "name": "まっぴー mappy", "power": 414942920, "signed_up": true, "times": [1], "team": 0, "state": 0, "commander": false}, {"uid": "1699870024000031", "name": "MIZUSAWA NATSUMI", "power": 332339540, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1742083346000031", "name": "라영이", "power": 205644631, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1743644625000033", "name": "トンヌラ Tonnura", "power": 294305625, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1759478330000031", "name": "TaeTae jr", "power": 193822575, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}, {"uid": "1864743370000008", "name": "Yakko", "power": 472867012, "signed_up": false, "times": [], "team": 0, "state": 0, "commander": false}]}], "last_capture": "2026-12-21T11:52:35.130000+00:00"};
@@ -175,19 +199,19 @@ function compact(n) {
 const signed = n => n == null || isNaN(n) ? "\u2013" : `<span class="${n >= 0 ? "up" : "down"}">${n >= 0 ? "+" : "\u2212"}${compact(Math.abs(n))}</span>`;
 const pct = x => x == null || isNaN(x) ? "\u2013" : Math.round(x * 100) + "%";
 const DAYS = D.days;
-const DAY = {mon: "Mon", tue: "Tue", wed: "Wed", thu: "Thu", fri: "Fri", sat: "Sat"};
-const KIND = {push: "Push week", save: "Save week", normal: "Normal week"};
-const wdate = ws => new Date(ws + "T00:00:00").toLocaleDateString([], {day: "numeric", month: "short"});
-const wlabel = ws => `Week of ${wdate(ws)}`;
+const DAY = new Proxy({mon: "Mon", tue: "Tue", wed: "Wed", thu: "Thu", fri: "Fri", sat: "Sat"}, {get: (o, d) => o[d] ? t(o[d]) : undefined});
+const KIND = new Proxy({push: "Push week", save: "Save week", normal: "Normal week"}, {get: (o, k) => o[k] ? t(o[k]) : undefined});
+const wdate = ws => new Date(ws + "T00:00:00").toLocaleDateString(loc(), {day: "numeric", month: "short"});
+const wlabel = ws => t("Week of {0}", wdate(ws));
 const kindPill = k => `<span class="kind ${k}">${KIND[k] || k}</span>`;
-function empty(what, how) { return `<div class="empty"><div><b>${what}</b></div><div style="margin-top:6px">${how || ""}</div></div>`; }
+function empty(what, how) { return `<div class="empty"><div><b>${t(what)}</b></div><div style="margin-top:6px">${how ? t(how) : ""}</div></div>`; }
 
 function status(points, target) {
-  if (!target) return {cls: "none", icon: "", text: "No target that day"};
-  if (!points) return {cls: "missing", icon: "\u2013", text: "0 points / not in ranking"};
-  if (points >= target) return {cls: "good", icon: "\u2713", text: "Target reached"};
-  if (points >= target * .5) return {cls: "warning", icon: "!", text: "50\u201399% of target"};
-  return {cls: "critical", icon: "\u2715", text: "Below 50% of target"};
+  if (!target) return {cls: "none", icon: "", text: t("No target that day")};
+  if (!points) return {cls: "missing", icon: "\u2013", text: t("0 points / not in ranking")};
+  if (points >= target) return {cls: "good", icon: "\u2713", text: t("Target reached")};
+  if (points >= target * .5) return {cls: "warning", icon: "!", text: t("50\u201399% of target")};
+  return {cls: "critical", icon: "\u2715", text: t("Below 50% of target")};
 }
 const badge = (p, t) => { const s = status(p, t); return `<span class="badge ${s.cls}" title="${s.text}">${s.icon}</span>`; };
 
@@ -215,7 +239,7 @@ function table(el, cols, rows, opt = {}) {
     el.innerHTML = `<div class="tablewrap"><table><thead><tr>${cols.map(c =>
       `<th data-k="${c.key}" class="${c.left ? "l" : ""} ${c.key === sortKey ? "sorted" + (asc ? " asc" : "") : ""}">${c.label}${c.sub ? `<span class="t">${c.sub}</span>` : ""}</th>`).join("")}
       </tr></thead><tbody>${sorted.map(r => `<tr class="${opt.onRow ? "click" : ""}" data-i="${rows.indexOf(r)}">${cols.map(c =>
-      `<td class="${c.left ? "l" : ""} ${typeof c.cls === "function" ? c.cls(r) : (c.cls || "")}">${c.fmt ? c.fmt(r) : esc(r[c.key] ?? "\u2013")}</td>`).join("")}</tr>`).join("")}
+      `<td class="${c.left ? "l" : ""} ${typeof c.cls === "function" ? c.cls(r) : (c.cls || "")}"${c.key === "name" ? ' translate="no"' : ""}>${c.fmt ? c.fmt(r) : esc(r[c.key] ?? "\u2013")}</td>`).join("")}</tr>`).join("")}
       </tbody></table></div>`;
     el.querySelectorAll("th").forEach(th => th.onclick = () => {
       const k = th.dataset.k;
@@ -295,11 +319,20 @@ function people() {
 const TABS = [["week", "This week"], ["below", "Below target"], ["weeks", "Weeks"], ["members", "Members"], ["ds", "Desert Storm"]];
 
 $("#brandTag").textContent = `[${D.alliance}]`;
-$("#updated").textContent = D.last_capture ? "Updated " + new Date(D.last_capture).toLocaleString([], {dateStyle: "medium", timeStyle: "short"}) : "";
+function headerText() {
+  $("#brandName").textContent = t("VS tracker");
+  $("#updated").textContent = D.last_capture ? t("Updated {0}", new Date(D.last_capture).toLocaleString(loc(), {dateStyle: "medium", timeStyle: "short"})) : "";
+  $("#themeBtn").textContent = document.documentElement.dataset.theme === "dark" ? t("\u2600 Light") : t("\u263E Dark");
+}
+$("#langSel").innerHTML = LANGS.map(([k, l]) => `<option value="${k}" ${k === LANG ? "selected" : ""}>\u{1F310} ${l}</option>`).join("");
+$("#langSel").onchange = e => {
+  LANG = e.target.value; localStorage.setItem("lwm-lang", LANG); document.documentElement.lang = LANG;
+  closeDrawer(); headerText(); route();
+};
 function setTheme(dark) {
   document.documentElement.dataset.theme = dark ? "dark" : "light";
   localStorage.setItem("lwm-theme", dark ? "dark" : "light");
-  $("#themeBtn").textContent = dark ? "\u2600 Light" : "\u263E Dark";
+  headerText();
   if (current === "weeks") route();
 }
 let current = null;
@@ -330,22 +363,22 @@ VIEWS.week = ([ws]) => {
   const prev = byWeek[new Date(new Date(w.week_start + "T00:00:00Z").getTime() - 7 * 864e5).toISOString().slice(0, 10)];
   view.innerHTML = `
     <div class="head"><h1>${wlabel(w.week_start)}</h1>${kindPill(w.kind)}<div class="spacer"></div>${weekSelect(w.week_start)}</div>
-    ${w.note ? `<div class="calls"><b>Calls:</b>${esc(w.note)}${w.updated_by ? `<span class="sub"> \u2014 ${esc(w.updated_by)}</span>` : ""}</div>` : ""}
+    ${w.note ? `<div class="calls"><b>${t("Calls:")}</b>${esc(w.note)}${w.updated_by ? `<span class="sub"> \u2014 ${esc(w.updated_by)}</span>` : ""}</div>` : ""}
     <div class="tiles">
-      <div class="tile"><div class="label">Alliance points</div><div class="value">${compact(sum.total)}</div>
-        <div class="delta">${sum.prevTotal != null ? `${signed(sum.total - sum.prevTotal)} vs last week, same days` : `${sum.scoring} members scored`}</div></div>
-      <div class="tile"><div class="label">Hit target on ${ld ? DAY[ld] : "\u2013"}</div><div class="value">${ldHit} <span class="muted" style="font-size:16px">/ ${w.members.length}</span></div>
-        <div class="delta">target ${ld ? compact(w.targets[ld]) : "\u2013"}</div></div>
-      <div class="tile"><div class="label">Below target on ${ld ? DAY[ld] : "\u2013"}</div><div class="value">${ld ? w.members.length - ldHit : "\u2013"}</div>
-        <div class="delta">${zero} with 0 points \u00b7 <a href="#below/${w.week_start}/${ld || ""}">see list</a></div></div>
-      <div class="tile"><div class="label">Targets hit this week</div><div class="value">${pct(sum.rate)}</div>
-        <div class="delta">${sum.hit} of ${sum.judged} member-days</div></div>
+      <div class="tile"><div class="label">${t("Alliance points")}</div><div class="value">${compact(sum.total)}</div>
+        <div class="delta">${sum.prevTotal != null ? t("{0} vs last week, same days", signed(sum.total - sum.prevTotal)) : t("{0} members scored", sum.scoring)}</div></div>
+      <div class="tile"><div class="label">${t("Hit target on {0}", ld ? DAY[ld] : "\u2013")}</div><div class="value">${ldHit} <span class="muted" style="font-size:16px">/ ${w.members.length}</span></div>
+        <div class="delta">${t("target {0}", ld ? compact(w.targets[ld]) : "\u2013")}</div></div>
+      <div class="tile"><div class="label">${t("Below target on {0}", ld ? DAY[ld] : "\u2013")}</div><div class="value">${ld ? w.members.length - ldHit : "\u2013"}</div>
+        <div class="delta">${t("{0} with 0 points", zero)} \u00b7 <a href="#below/${w.week_start}/${ld || ""}">${t("see list")}</a></div></div>
+      <div class="tile"><div class="label">${t("Targets hit this week")}</div><div class="value">${pct(sum.rate)}</div>
+        <div class="delta">${t("{0} of {1} member-days", sum.hit, sum.judged)}</div></div>
     </div>
-    <div class="toolbar"><input type="search" id="q" placeholder="Find member"><span class="chip" id="fBelow">Below target only</span><span class="sub" id="cnt"></span></div>
+    <div class="toolbar"><input type="search" id="q" placeholder="${t("Find member")}"><span class="chip" id="fBelow">${t("Below target only")}</span><span class="sub" id="cnt"></span></div>
     <div class="card"><div class="legend">
-      <span><span class="badge good">\u2713</span>Target reached</span><span><span class="badge warning">!</span>50\u201399%</span>
-      <span><span class="badge critical">\u2715</span>Below 50%</span><span><span class="badge missing">\u2013</span>0 points / not in ranking</span>
-      <span class="muted">Grey day = not captured yet</span></div><div id="tbl"></div></div>`;
+      <span><span class="badge good">\u2713</span>${t("Target reached")}</span><span><span class="badge warning">!</span>50\u201399%</span>
+      <span><span class="badge critical">\u2715</span>${t("Below 50%")}</span><span><span class="badge missing">\u2013</span>${t("0 points / not in ranking")}</span>
+      <span class="muted">${t("Grey day = not captured yet")}</span></div><div id="tbl"></div></div>`;
   $("#wsel").onchange = e => location.hash = "#week/" + e.target.value;
   let below = false;
   const rows = w.members.map(m => {
@@ -355,15 +388,15 @@ VIEWS.week = ([ws]) => {
   const draw = () => {
     const q = $("#q").value.trim().toLowerCase();
     const shown = rows.filter(r => (!q || r.name.toLowerCase().includes(q)) && (!below || r.s.missed.length));
-    $("#cnt").textContent = `${shown.length} members`;
+    $("#cnt").textContent = t("{0} members", shown.length);
     table($("#tbl"), [
-      {key: "name", label: "Member", left: true, cls: "name", fmt: r => esc(r.name)},
-      ...DAYS.map(d => ({key: d, label: DAY[d], sub: w.targets[d] ? compact(w.targets[d]) : "no target",
+      {key: "name", label: t("Member"), left: true, cls: "name", fmt: r => esc(r.name)},
+      ...DAYS.map(d => ({key: d, label: DAY[d], sub: w.targets[d] ? compact(w.targets[d]) : t("no target"),
         cls: w.captured_days.includes(d) ? "" : "off", val: r => pts(w, r, d),
         fmt: r => { const p = pts(w, r, d); return p == null ? "\u2013" : `<span class="cell">${compact(p)} ${badge(p, w.targets[d])}</span>`; }})),
-      {key: "hit", label: "Days hit", val: r => r.s.judged ? r.s.hit / r.s.judged : null, fmt: r => r.s.judged ? `${r.s.hit}/${r.s.judged}` : "\u2013"},
-      {key: "total", label: "Week total", fmt: r => `<b>${compact(r.total)}</b>`},
-      {key: "change", label: "vs last week", sub: "same days", fmt: r => signed(r.change)},
+      {key: "hit", label: t("Days hit"), val: r => r.s.judged ? r.s.hit / r.s.judged : null, fmt: r => r.s.judged ? `${r.s.hit}/${r.s.judged}` : "\u2013"},
+      {key: "total", label: t("Week total"), fmt: r => `<b>${compact(r.total)}</b>`},
+      {key: "change", label: t("vs last week"), sub: t("same days"), fmt: r => signed(r.change)},
     ], shown, {sort: "total", onRow: r => openMember(r.key)});
   };
   $("#q").oninput = draw;
@@ -387,28 +420,28 @@ VIEWS.below = ([ws, day]) => {
             weekMissed: memberWeek(w, m).missed.length};
   }).filter(r => target && r.p < target) : [];
   view.innerHTML = `
-    <div class="head"><h1>Below target</h1>${kindPill(w.kind)}<div class="spacer"></div>${weekSelect(w.week_start)}
-      <select id="dsel">${w.captured_days.map(x => `<option value="${x}" ${x === d ? "selected" : ""}>${DAY[x]} \u00b7 target ${compact(w.targets[x])}</option>`).join("")}</select></div>
-    ${w.note ? `<div class="calls"><b>Calls:</b>${esc(w.note)}${w.updated_by ? `<span class="sub"> \u2014 ${esc(w.updated_by)}</span>` : ""}</div>` : ""}
-    <div class="card"><div class="ch"><h2>${d ? `${rows.length} members below ${compact(target)} on ${DAY[d]}` : "No day captured this week"}</h2>
-      <div class="spacer"></div>${rows.length ? `<button class="btn" id="copy">Copy names for game mail</button>` : ""}</div>
+    <div class="head"><h1>${t("Below target")}</h1>${kindPill(w.kind)}<div class="spacer"></div>${weekSelect(w.week_start)}
+      <select id="dsel">${w.captured_days.map(x => `<option value="${x}" ${x === d ? "selected" : ""}>${t("{0} \u00b7 target {1}", DAY[x], compact(w.targets[x]))}</option>`).join("")}</select></div>
+    ${w.note ? `<div class="calls"><b>${t("Calls:")}</b>${esc(w.note)}${w.updated_by ? `<span class="sub"> \u2014 ${esc(w.updated_by)}</span>` : ""}</div>` : ""}
+    <div class="card"><div class="ch"><h2>${d ? t("{0} members below {1} on {2}", rows.length, compact(target), DAY[d]) : t("No day captured this week")}</h2>
+      <div class="spacer"></div>${rows.length ? `<button class="btn" id="copy">${t("Copy names for game mail")}</button>` : ""}</div>
       <div id="tbl">${!d ? empty("Nothing to show", "Open Alliance Duel \u2192 Ranking in the game.") : !target ? empty("No target set for this day", EDIT ? "Set one on the Manage tab." : "") : rows.length ? "" : empty("Everybody hit the target \u{1F389}", "")}</div></div>`;
   $("#wsel").onchange = e => location.hash = `#below/${e.target.value}`;
   if ($("#dsel")) $("#dsel").onchange = e => location.hash = `#below/${w.week_start}/${e.target.value}`;
   if (!rows.length) return;
   table($("#tbl"), [
-    {key: "name", label: "Member", left: true, cls: "name", fmt: r => esc(r.name)},
-    {key: "p", label: "Points", fmt: r => `<span class="cell">${num(r.p)} ${badge(r.p, target)}</span>`},
-    {key: "gap", label: "Missing", fmt: r => `<span class="down">${compact(r.gap)}</span>`},
-    {key: "share", label: "% of target", fmt: r => `<span class="cell"><span class="bar-in" style="width:${Math.round((r.share || 0) * 60)}px;opacity:${r.share ? 1 : .25}"></span>${pct(r.share)}</span>`},
-    {key: "weekMissed", label: "Days missed", sub: "this week", fmt: r => `${r.weekMissed}`},
-    {key: "missed", label: "Missed lately", sub: "last 4 weeks", val: r => r.judged ? r.missed / r.judged : null,
-      fmt: r => r.judged ? `${r.missed} of ${r.judged} days` : "\u2013"},
+    {key: "name", label: t("Member"), left: true, cls: "name", fmt: r => esc(r.name)},
+    {key: "p", label: t("Points"), fmt: r => `<span class="cell">${num(r.p)} ${badge(r.p, target)}</span>`},
+    {key: "gap", label: t("Missing"), fmt: r => `<span class="down">${compact(r.gap)}</span>`},
+    {key: "share", label: t("% of target"), fmt: r => `<span class="cell"><span class="bar-in" style="width:${Math.round((r.share || 0) * 60)}px;opacity:${r.share ? 1 : .25}"></span>${pct(r.share)}</span>`},
+    {key: "weekMissed", label: t("Days missed"), sub: t("this week"), fmt: r => `${r.weekMissed}`},
+    {key: "missed", label: t("Missed lately"), sub: t("last 4 weeks"), val: r => r.judged ? r.missed / r.judged : null,
+      fmt: r => r.judged ? t("{0} of {1} days", r.missed, r.judged) : "\u2013"},
   ], rows, {sort: "gap", onRow: r => openMember(r.key)});
   $("#copy").onclick = async () => {
-    const text = `Below ${compact(target)} on ${DAY[d]}: ` + rows.sort((a, b) => b.gap - a.gap).map(r => `${r.name} (${compact(r.p)})`).join(", ");
-    try { await navigator.clipboard.writeText(text); $("#copy").textContent = "Copied \u2713"; }
-    catch { prompt("Copy this:", text); }
+    const text = t("Below {0} on {1}: ", compact(target), DAY[d]) + rows.sort((a, b) => b.gap - a.gap).map(r => `${r.name} (${compact(r.p)})`).join(", ");
+    try { await navigator.clipboard.writeText(text); $("#copy").textContent = t("Copied \u2713"); }
+    catch { prompt(t("Copy this:"), text); }
   };
 };
 
@@ -416,8 +449,8 @@ VIEWS.below = ([ws, day]) => {
 VIEWS.weeks = () => {
   if (!latest) return noData();
   const rows = WEEKS.map(w => ({w, ws: w.week_start, kind: w.kind, note: w.note, ...weekSummary(w), days: w.captured_days.length}));
-  view.innerHTML = `<div class="head"><h1>Weeks</h1><span class="sub">Every VS week so far. ${EDIT ? "Mark weeks as push or save on the Manage tab." : "Leaders mark weeks as push or save."}</span></div>
-    <div class="card"><div class="ch"><h2>Alliance points per week</h2><div class="spacer"></div>
+  view.innerHTML = `<div class="head"><h1>${t("Weeks")}</h1><span class="sub">${t("Every VS week so far.")} ${EDIT ? t("Mark weeks as push or save on the Manage tab.") : t("Leaders mark weeks as push or save.")}</span></div>
+    <div class="card"><div class="ch"><h2>${t("Alliance points per week")}</h2><div class="spacer"></div>
       <span class="sub" style="display:flex;gap:14px">${["push", "save", "normal"].map(k => kindPill(k)).join("")}</span></div>
       <div class="chart" id="chart"></div></div>
     <div class="card"><div id="tbl"></div></div>`;
@@ -429,20 +462,20 @@ VIEWS.weeks = () => {
   const ticks = [0, .5, 1].map(f => max * f);
   $("#chart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Alliance points per week">
     ${ticks.map(t => `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y(t)}" y2="${y(t)}" stroke="var(--grid)"/><text x="${pad.l - 6}" y="${y(t) + 4}" font-size="11" text-anchor="end" fill="var(--ink-2)">${compact(t)}</text>`).join("")}
-    ${data.map((r, i) => `<g data-tip="<b>${wlabel(r.ws)}</b><br>${KIND[r.kind]}<br>${num(r.total)} points<br>targets hit ${pct(r.rate)}">
+    ${data.map((r, i) => `<g data-tip="<b>${wlabel(r.ws)}</b><br>${KIND[r.kind]}<br>${t("{0} points", num(r.total))}<br>${t("targets hit {0}", pct(r.rate))}">
       <rect x="${x(i)}" y="${y(r.total)}" width="${bw}" height="${Math.max(0, y(0) - y(r.total))}" rx="4" fill="var(--${r.kind})"/>
       <rect x="${x(i) - 3}" y="${pad.t}" width="${bw + 6}" height="${H - pad.t - pad.b}" fill="transparent" style="cursor:pointer" onclick="location.hash='#week/${r.ws}'"/>
       <text x="${x(i) + bw / 2}" y="${H - 8}" font-size="11" text-anchor="middle" fill="var(--ink-2)">${wdate(r.ws)}</text></g>`).join("")}
   </svg>`;
   table($("#tbl"), [
-    {key: "ws", label: "Week", left: true, fmt: r => `<b>${wlabel(r.ws)}</b>`},
-    {key: "kind", label: "Type", left: true, fmt: r => kindPill(r.kind)},
-    {key: "note", label: "Calls", left: true, cls: "name", fmt: r => `<span title="${esc(r.note)}">${esc(r.note) || "\u2013"}</span>`},
-    {key: "total", label: "Alliance points", fmt: r => compact(r.total)},
-    {key: "avg", label: "Avg per member", fmt: r => compact(r.avg)},
-    {key: "rate", label: "Targets hit", fmt: r => pct(r.rate)},
-    {key: "scoring", label: "Members scoring"},
-    {key: "days", label: "Days captured", fmt: r => `${r.days}/6${r.w.has_weekly_tab ? " + week" : ""}`},
+    {key: "ws", label: t("Week"), left: true, fmt: r => `<b>${wlabel(r.ws)}</b>`},
+    {key: "kind", label: t("Type"), left: true, fmt: r => kindPill(r.kind)},
+    {key: "note", label: t("Calls"), left: true, cls: "name", fmt: r => `<span title="${esc(r.note)}">${esc(r.note) || "\u2013"}</span>`},
+    {key: "total", label: t("Alliance points"), fmt: r => compact(r.total)},
+    {key: "avg", label: t("Avg per member"), fmt: r => compact(r.avg)},
+    {key: "rate", label: t("Targets hit"), fmt: r => pct(r.rate)},
+    {key: "scoring", label: t("Members scoring")},
+    {key: "days", label: t("Days captured"), fmt: r => `${r.days}/6${r.w.has_weekly_tab ? " " + t("+ weekly") : ""}`},
   ], rows, {sort: "ws", onRow: r => location.hash = "#week/" + r.ws});
 };
 
@@ -452,25 +485,25 @@ VIEWS.members = ([key]) => {
   const P = people();
   const rows = Object.values(P).filter(p => p.inLatest);
   const marked = WEEKS.some(w => w.kind === "push") && WEEKS.some(w => w.kind === "save");
-  view.innerHTML = `<div class="head"><h1>Members</h1><span class="sub">How each member scores over time, and in push weeks compared with save weeks.</span></div>
-    ${marked ? "" : `<div class="calls">Push and save columns fill in once weeks are marked as <b>push</b> and <b>save</b>${EDIT ? " (Manage tab)" : " by the leaders"}. The more weeks, the clearer the picture.</div>`}
-    <div class="toolbar"><input type="search" id="q" placeholder="Find member"><span class="sub" id="cnt"></span></div>
+  view.innerHTML = `<div class="head"><h1>${t("Members")}</h1><span class="sub">${t("How each member scores over time, and in push weeks compared with save weeks.")}</span></div>
+    ${marked ? "" : `<div class="calls">${t("Push and save columns fill in once weeks are marked as push or save. The more weeks, the clearer the picture.")}</div>`}
+    <div class="toolbar"><input type="search" id="q" placeholder="${t("Find member")}"><span class="sub" id="cnt"></span></div>
     <div class="card"><div id="tbl"></div></div>`;
   const draw = () => {
     const q = $("#q").value.trim().toLowerCase();
     const shown = rows.filter(r => !q || r.name.toLowerCase().includes(q));
-    $("#cnt").textContent = `${shown.length} members`;
+    $("#cnt").textContent = t("{0} members", shown.length);
     table($("#tbl"), [
-      {key: "name", label: "Member", left: true, cls: "name", fmt: r => esc(r.name)},
-      {key: "nweeks", label: "Weeks", val: r => r.weeks.length, fmt: r => r.weeks.length},
-      {key: "avg", label: "Avg per day", sub: "all weeks", val: r => r.all.daily, fmt: r => compact(r.all.daily)},
-      {key: "rate", label: "Targets hit", sub: "all weeks", val: r => r.all.rate, fmt: r => pct(r.all.rate)},
-      {key: "pushd", label: "Push weeks", sub: "avg per day", val: r => r.push.daily, fmt: r => compact(r.push.daily)},
-      {key: "pushr", label: "Push weeks", sub: "targets hit", val: r => r.push.rate, fmt: r => pct(r.push.rate)},
-      {key: "saved", label: "Save weeks", sub: "avg per day", val: r => r.save.daily, fmt: r => compact(r.save.daily)},
-      {key: "effort", label: "Push effort", sub: "push \u00f7 save", val: r => r.effort,
-        fmt: r => r.effort == null ? "\u2013" : `<span data-tip="Scores ${r.effort.toFixed(1)}\u00d7 more per day in push weeks than in save weeks">${r.effort.toFixed(1)}\u00d7</span>`},
-      {key: "trend", label: "Last 8 weeks", val: r => r.weeks[0].m.total, fmt: r => spark(r)},
+      {key: "name", label: t("Member"), left: true, cls: "name", fmt: r => esc(r.name)},
+      {key: "nweeks", label: t("Weeks"), val: r => r.weeks.length, fmt: r => r.weeks.length},
+      {key: "avg", label: t("Avg per day"), sub: t("all weeks"), val: r => r.all.daily, fmt: r => compact(r.all.daily)},
+      {key: "rate", label: t("Targets hit"), sub: t("all weeks"), val: r => r.all.rate, fmt: r => pct(r.all.rate)},
+      {key: "pushd", label: t("Push weeks"), sub: t("avg per day"), val: r => r.push.daily, fmt: r => compact(r.push.daily)},
+      {key: "pushr", label: t("Push weeks"), sub: t("targets hit"), val: r => r.push.rate, fmt: r => pct(r.push.rate)},
+      {key: "saved", label: t("Save weeks"), sub: t("avg per day"), val: r => r.save.daily, fmt: r => compact(r.save.daily)},
+      {key: "effort", label: t("Push effort"), sub: t("push \u00f7 save"), val: r => r.effort,
+        fmt: r => r.effort == null ? "\u2013" : `<span data-tip="${t("Scores {0}\u00d7 more per day in push weeks than in save weeks", r.effort.toFixed(1))}">${r.effort.toFixed(1)}\u00d7</span>`},
+      {key: "trend", label: t("Last 8 weeks"), val: r => r.weeks[0].m.total, fmt: r => spark(r)},
     ], shown, {sort: "avg", onRow: r => openMember(r.key)});
   };
   $("#q").oninput = draw; draw();
@@ -489,10 +522,10 @@ function openMember(key) {
   const p = people()[key];
   if (!p) return;
   const f = (l, v) => `<div><span class="muted">${l}</span><b>${v}</b></div>`;
-  $("#drawer").innerHTML = `<div class="dh"><h2>${esc(p.name)}</h2><div class="spacer"></div><button class="btn" id="dclose">Close</button></div>
-    <div class="kv">${f("Avg per day", compact(p.all.daily))}${f("Targets hit", pct(p.all.rate))}${f("Weeks tracked", p.weeks.length)}
-      ${f("Push weeks / day", compact(p.push.daily))}${f("Save weeks / day", compact(p.save.daily))}${f("Push effort", p.effort == null ? "\u2013" : p.effort.toFixed(1) + "\u00d7")}</div>
-    <div style="padding:0 6px 16px"><table><thead><tr><th class="l">Week</th>${DAYS.map(d => `<th>${DAY[d]}</th>`).join("")}<th>Total</th></tr></thead><tbody>
+  $("#drawer").innerHTML = `<div class="dh"><h2 translate="no">${esc(p.name)}</h2><div class="spacer"></div><button class="btn" id="dclose">${t("Close")}</button></div>
+    <div class="kv">${f(t("Avg per day"), compact(p.all.daily))}${f(t("Targets hit"), pct(p.all.rate))}${f(t("Weeks tracked"), p.weeks.length)}
+      ${f(t("Push weeks / day"), compact(p.push.daily))}${f(t("Save weeks / day"), compact(p.save.daily))}${f(t("Push effort"), p.effort == null ? "\u2013" : p.effort.toFixed(1) + "\u00d7")}</div>
+    <div style="padding:0 6px 16px"><table><thead><tr><th class="l">${t("Week")}</th>${DAYS.map(d => `<th>${DAY[d]}</th>`).join("")}<th>${t("Total")}</th></tr></thead><tbody>
     ${p.weeks.map(({w, m}) => `<tr><td class="l"><a href="#week/${w.week_start}">${wdate(w.week_start)}</a> ${w.kind !== "normal" ? kindPill(w.kind) : ""}</td>
       ${DAYS.map(d => { const v = pts(w, m, d); return `<td class="${v == null ? "off" : ""}">${v == null ? "\u2013" : `<span class="cell">${compact(v)} ${badge(v, w.targets[d])}</span>`}</td>`; }).join("")}
       <td><b>${compact(m.total)}</b></td></tr>`).join("")}</tbody></table></div>`;
@@ -563,12 +596,13 @@ function xlsx(rows, sheetName, widths) {
 
 /* ---------------------------- Desert Storm ---------------------------- */
 const DS = D.ds || [];                                   // newest week first
-const dsTime = ms => ms ? new Date(ms).toLocaleString([], {weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZoneName: "short"}) : "\u2013";
+const dsTime = ms => ms ? new Date(ms).toLocaleString(loc(), {weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZoneName: "short"}) : "\u2013";
 const MY_TZ = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { return ""; } })();
-const dsShort = ms => new Date(ms).toLocaleString([], {weekday: "short", hour: "2-digit", minute: "2-digit", timeZoneName: "short"});
+const dsShort = ms => new Date(ms).toLocaleString(loc(), {weekday: "short", hour: "2-digit", minute: "2-digit", timeZoneName: "short"});
 const TEAM = {1: "A", 2: "B"};
-const LIST = {all: "all", yes: "signed-up", no: "not-signed-up", A: "Team A", B: "Team B"};
-const TITLE = {all: "all members", yes: "signed up", no: "not signed up yet", A: "Team A", B: "Team B"};
+const COPY = {all: "Copy all names", yes: "Copy signed-up names", no: "Copy not-signed-up names", A: "Copy Team A names", B: "Copy Team B names"};
+const DOWN = {all: "Download all (Excel)", yes: "Download signed-up (Excel)", no: "Download not-signed-up (Excel)", A: "Download Team A (Excel)", B: "Download Team B (Excel)"};
+const TITLE = new Proxy({all: "all members", yes: "signed up", no: "not signed up yet"}, {get: (o, f) => o[f] ? t(o[f]) : t("Team {0}", f)});
 const FILE = {all: "all", yes: "signed-up", no: "not-signed-up", A: "team-a", B: "team-b"};
 VIEWS.ds = ([ws]) => {
   if (!DS.length) { view.innerHTML = `<div class="card">${empty("No Desert Storm data yet", "Open Desert Storm Battlefield in the game while the listener runs.")}</div>`; return; }
@@ -577,7 +611,7 @@ VIEWS.ds = ([ws]) => {
   const periods = [...new Set([...Object.keys(w.periods || {}).map(Number), ...P.flatMap(p => p.times)])].sort((a, b) => a - b);
   // Members register for a team by picking that team's battle time.
   const teamAt = {}; for (const [L, t] of Object.entries(w.teams || {})) if (t.period != null) teamAt[t.period] = L;
-  const plabel = n => (teamAt[n] ? `Team ${teamAt[n]} \u00b7 ` : "") + (w.periods?.[n] ? dsShort(w.periods[n]) : `Time ${n}`);
+  const plabel = n => (teamAt[n] ? t("Team {0}", teamAt[n]) + " \u00b7 " : "") + (w.periods?.[n] ? dsShort(w.periods[n]) : t("Time {0}", n));
   const regTeams = p => p.signed_up ? [...new Set(p.times.map(n => teamAt[n]).filter(Boolean))].sort() : [];
   const inTeam = (p, L) => TEAM[p.team] === L || regTeams(p).includes(L);
   // How often each member signed up over the last 4 weeks they were in the alliance.
@@ -585,26 +619,26 @@ VIEWS.ds = ([ws]) => {
   for (const x of DS.filter(x => x.week_start <= w.week_start).slice(0, 4))
     for (const p of x.players) { const h = hist[p.uid] || (hist[p.uid] = {yes: 0, n: 0}); h.n++; if (p.signed_up) h.yes++; }
   const teamTile = (letter, g) => {
-    const t = w.teams?.[letter]; if (!t && letter === "B" && !w.two_teams) return "";
+    const tm = w.teams?.[letter]; if (!tm && letter === "B" && !w.two_teams) return "";
     const reg = P.filter(p => inTeam(p, letter)).length, picked = P.filter(p => p.team === g).length;
-    return `<div class="tile"><div class="label">Team ${letter} battle</div><div class="value" style="font-size:19px">${t ? dsTime(t.start) : "\u2013"}</div>
-      <div class="delta"><b style="color:var(--ink)">${reg}</b> registered for Team ${letter}${t && t.assigned === 0 ? " \u00b7 team not locked by leaders yet" : picked ? ` \u00b7 ${picked} set by leaders` : ""}</div></div>`;
+    return `<div class="tile"><div class="label">${t("Team {0} battle", letter)}</div><div class="value" style="font-size:19px">${tm ? dsTime(tm.start) : "\u2013"}</div>
+      <div class="delta"><b style="color:var(--ink)">${reg}</b> ${t("registered for Team {0}", letter)}${tm && tm.assigned === 0 ? t(" \u00b7 team not locked by leaders yet") : picked ? t(" \u00b7 {0} set by leaders", picked) : ""}</div></div>`;
   };
   view.innerHTML = `
-    <div class="head"><h1>Desert Storm</h1><span class="sub">${wlabel(w.week_start)}${w.updated_at ? " \u00b7 checked " + ago(w.updated_at) : ""} \u00b7 times in your time zone${MY_TZ ? ` (${esc(MY_TZ)})` : ""}</span><div class="spacer"></div>
+    <div class="head"><h1>${t("Desert Storm")}</h1><span class="sub">${wlabel(w.week_start)}${w.updated_at ? " \u00b7 " + t("checked {0}", ago(w.updated_at)) : ""} \u00b7 ${t("times in your time zone")}${MY_TZ ? ` (${esc(MY_TZ)})` : ""}</span><div class="spacer"></div>
       ${DS.length > 1 ? `<select id="dsw">${DS.map(x => `<option value="${x.week_start}" ${x === w ? "selected" : ""}>${wlabel(x.week_start)}</option>`).join("")}</select>` : ""}</div>
     <div class="tiles">
-      <div class="tile"><div class="label">Signed up</div><div class="value">${signed.length} <span class="muted" style="font-size:16px">/ ${P.length}</span></div>
-        <div class="delta">${P.length - signed.length} not signed up${w.signup_close ? ` \u00b7 sign-up closes ${dsTime(w.signup_close)}` : ""}</div></div>
+      <div class="tile"><div class="label">${t("Signed up")}</div><div class="value">${signed.length} <span class="muted" style="font-size:16px">/ ${P.length}</span></div>
+        <div class="delta">${t("{0} not signed up", P.length - signed.length)}${w.signup_close ? " \u00b7 " + t("sign-up closes {0}", dsTime(w.signup_close)) : ""}</div></div>
       ${teamTile("A", 1)}${teamTile("B", 2)}
-      <div class="tile"><div class="label">Signed up per battle time</div><div class="delta" style="margin-top:6px;display:grid;gap:3px">${periods.map(n =>
+      <div class="tile"><div class="label">${t("Signed up per battle time")}</div><div class="delta" style="margin-top:6px;display:grid;gap:3px">${periods.map(n =>
         `<span><b style="color:var(--ink)">${signed.filter(p => p.times.includes(n)).length}</b> \u00b7 ${plabel(n)}</span>`).join("") || "\u2013"}</div></div>
     </div>
-    <div class="toolbar"><input type="search" id="q" placeholder="Find member">
-      ${[["all", "Everyone"], ["yes", "Signed up"], ["no", "Not signed up"], ["A", "Team A"], ["B", "Team B"]].map(([k, l]) => `<span class="chip" data-f="${k}">${l}</span>`).join("")}
+    <div class="toolbar"><input type="search" id="q" placeholder="${t("Find member")}">
+      ${[["all", t("Everyone")], ["yes", t("Signed up")], ["no", t("Not signed up")], ["A", t("Team {0}", "A")], ["B", t("Team {0}", "B")]].map(([k, l]) => `<span class="chip" data-f="${k}">${l}</span>`).join("")}
       <span class="sub" id="cnt"></span><div class="spacer"></div><button class="btn" id="copy"></button><button class="btn" id="dl"></button></div>
     <div class="card"><div id="tbl"></div></div>
-    <footer>From the game's Desert Storm Battlefield screen. Opening that screen in the game updates this list.</footer>`;
+    <footer>${t("From the game's Desert Storm Battlefield screen. Opening that screen in the game updates this list.")}</footer>`;
   if ($("#dsw")) $("#dsw").onchange = e => location.hash = "#ds/" + e.target.value;
   let f = "all", shown = [];
   const draw = () => {
@@ -612,18 +646,18 @@ VIEWS.ds = ([ws]) => {
     view.querySelectorAll("[data-f]").forEach(c => c.classList.toggle("on", c.dataset.f === f));
     shown = P.filter(p => (!q || p.name.toLowerCase().includes(q)) && (f === "all" || (f === "yes" && p.signed_up) ||
       (f === "no" && !p.signed_up) || ((f === "A" || f === "B") && inTeam(p, f))));
-    $("#cnt").textContent = `${shown.length} members`;
-    $("#copy").textContent = `Copy ${LIST[f]} names`; $("#dl").textContent = `Download ${LIST[f]} (Excel)`;
+    $("#cnt").textContent = t("{0} members", shown.length);
+    $("#copy").textContent = t(COPY[f]); $("#dl").textContent = t(DOWN[f]);
     table($("#tbl"), [
-      {key: "name", label: "Member", left: true, cls: "name", fmt: r => esc(r.name) + (r.commander ? ` <span class="kind push">Commander</span>` : "")},
-      {key: "power", label: "Power", fmt: r => compact(r.power)},
-      {key: "signed_up", label: "Signed up", val: r => r.signed_up ? 1 : 0,
-        fmt: r => r.signed_up ? `<span class="badge good" title="Signed up">\u2713</span>` : `<span class="badge missing" title="Not signed up">\u2013</span>`},
-      {key: "team", label: "Team", left: true, val: r => TEAM[r.team] || regTeams(r).join("+") || null,
-        fmt: r => TEAM[r.team] ? `<b>Team ${TEAM[r.team]}</b> <span class="muted">set by leaders</span>` : regTeams(r).length ? `<b>${regTeams(r).map(L => "Team " + L).join(" or ")}</b>` : "\u2013"},
-      {key: "times", label: "Battle times picked", left: true, val: r => r.times.join(","), fmt: r => r.times.length ? r.times.map(plabel).join("<br>") : "\u2013"},
-      {key: "hist", label: "Signed up lately", sub: "last 4 weeks", val: r => hist[r.uid] ? hist[r.uid].yes / hist[r.uid].n : null,
-        fmt: r => hist[r.uid] ? `${hist[r.uid].yes} of ${hist[r.uid].n}` : "\u2013"},
+      {key: "name", label: t("Member"), left: true, cls: "name", fmt: r => esc(r.name) + (r.commander ? ` <span class="kind push" translate="yes">${t("Commander")}</span>` : "")},
+      {key: "power", label: t("Power"), fmt: r => compact(r.power)},
+      {key: "signed_up", label: t("Signed up"), val: r => r.signed_up ? 1 : 0,
+        fmt: r => r.signed_up ? `<span class="badge good" title="${t("Signed up")}">\u2713</span>` : `<span class="badge missing" title="${t("Not signed up")}">\u2013</span>`},
+      {key: "team", label: t("Team"), left: true, val: r => TEAM[r.team] || regTeams(r).join("+") || null,
+        fmt: r => TEAM[r.team] ? `<b>${t("Team {0}", TEAM[r.team])}</b> <span class="muted">${t("set by leaders")}</span>` : regTeams(r).length ? `<b>${regTeams(r).map(L => t("Team {0}", L)).join(t(" or "))}</b>` : "\u2013"},
+      {key: "times", label: t("Battle times picked"), left: true, val: r => r.times.join(","), fmt: r => r.times.length ? r.times.map(plabel).join("<br>") : "\u2013"},
+      {key: "hist", label: t("Signed up lately"), sub: t("last 4 weeks"), val: r => hist[r.uid] ? hist[r.uid].yes / hist[r.uid].n : null,
+        fmt: r => hist[r.uid] ? t("{0} of {1}", hist[r.uid].yes, hist[r.uid].n) : "\u2013"},
     ], shown, {sort: "power"});
   };
   view.querySelectorAll("[data-f]").forEach(c => c.onclick = () => { f = c.dataset.f; draw(); });
@@ -632,16 +666,16 @@ VIEWS.ds = ([ws]) => {
   const ordered = () => [...shown].sort((a, b) => (b.power || 0) - (a.power || 0));
   $("#copy").onclick = async () => {
     const list = ordered();
-    const text = `Desert Storm ${wdate(w.week_start)} \u2014 ${TITLE[f]} (${list.length}):\n` + list.map((p, i) => `${i + 1}. ${p.name}`).join("\n");
-    try { await navigator.clipboard.writeText(text); $("#copy").textContent = "Copied \u2713"; }
-    catch { prompt("Copy this:", text); }
+    const text = t("Desert Storm {0} \u2014 {1} ({2}):", wdate(w.week_start), TITLE[f], list.length) + "\n" + list.map((p, i) => `${i + 1}. ${p.name}`).join("\n");
+    try { await navigator.clipboard.writeText(text); $("#copy").textContent = t("Copied \u2713"); }
+    catch { prompt(t("Copy this:"), text); }
   };
   $("#dl").onclick = () => {
-    const plain = n => (teamAt[n] ? `Team ${teamAt[n]} ` : "") + (w.periods?.[n] ? dsTime(w.periods[n]) : `Time ${n}`);
-    const rows = [["#", "Name", "Team", "Signed up", "Battle times picked", "Power"]];
+    const plain = n => (teamAt[n] ? t("Team {0}", teamAt[n]) + " " : "") + (w.periods?.[n] ? dsTime(w.periods[n]) : t("Time {0}", n));
+    const rows = [["#", t("Name"), t("Team"), t("Signed up"), t("Battle times picked"), t("Power")]];
     ordered().forEach((p, i) => rows.push([i + 1, p.name,
-      TEAM[p.team] ? `Team ${TEAM[p.team]}` : regTeams(p).map(L => "Team " + L).join(" or "),
-      p.signed_up ? "yes" : "no", p.times.map(plain).join(" / "), p.power || ""]));
+      TEAM[p.team] ? t("Team {0}", TEAM[p.team]) : regTeams(p).map(L => t("Team {0}", L)).join(t(" or ")),
+      p.signed_up ? t("yes") : t("no"), p.times.map(plain).join(" / "), p.power || ""]));
     const a = document.createElement("a");
     a.href = URL.createObjectURL(xlsx(rows, TITLE[f], [5, 26, 16, 10, 52, 14]));
     a.download = `desert-storm-${w.week_start}-${FILE[f]}.xlsx`;
@@ -653,22 +687,22 @@ VIEWS.ds = ([ws]) => {
 
 /* ---------------------------- Manage (leader's PC, or a signed-in officer) ---------------------------- */
 const ago = iso => { if (!iso) return ""; const s = (Date.now() - new Date(iso)) / 1000;
-  return s < 90 ? "just now" : s < 3600 ? Math.round(s / 60) + " min ago" : s < 86400 ? Math.round(s / 3600) + " h ago" : new Date(iso).toLocaleDateString([], {day: "numeric", month: "short"}); };
+  return s < 90 ? t("just now") : s < 3600 ? t("{0} min ago", Math.round(s / 60)) : s < 86400 ? t("{0} h ago", Math.round(s / 3600)) : new Date(iso).toLocaleDateString(loc(), {day: "numeric", month: "short"}); };
 async function saveOnline(ws, plan) {
   if (EDIT) {   // the local app keeps the leader key and passes the plan on
     const r = await fetch("/api/week", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({week_start: ws, ...plan})});
     const j = await r.json();
     if (!r.ok) throw new Error(j.error || r.status);
     applyPlan(ws, j.plan || {...plan, updated_by: "you", updated_at: new Date().toISOString()});
-    return j.online_error ? `Saved on this PC, but not online yet (${j.online_error}).`
-      : j.online ? "Saved. Everyone sees it on the website now." : "Saved. The website updates within a minute.";
+    return j.online_error ? t("Saved on this PC, but not online yet ({0}).", j.online_error)
+      : j.online ? t("Saved. Everyone sees it on the website now.") : t("Saved. The website updates within a minute.");
   }
   const r = await fetch(`${API}/plans/${ws}`, {method: "PUT", headers: {"Content-Type": "application/json", ...authHeaders()}, body: JSON.stringify(plan)});
   const j = await r.json();
-  if (r.status === 401) { signOut(); throw new Error("the password was changed. Log in again with the new one"); }
+  if (r.status === 401) { signOut(); throw new Error(t("the password was changed. Log in again with the new one")); }
   if (!r.ok) throw new Error(j.error || r.status);
   applyPlan(ws, j.plan);
-  return "Saved. Everyone sees it now.";
+  return t("Saved. Everyone sees it now.");
 }
 
 VIEWS.manage = ([ws], msg) => {
@@ -678,32 +712,32 @@ VIEWS.manage = ([ws], msg) => {
   const plan = D.plans[ws] || byWeek[ws] || resolvePlan({});
   let kind = plan.kind;
   const M = v => v ? +(v / 1e6).toFixed(2) : 0;
-  view.innerHTML = `<div class="head"><h1>Manage</h1><span class="sub">${EDIT ? "You are the leader on this PC." : `Logged in as <b>${esc(officer.name)}</b>.`} Saved plans show on the website for everyone.</span></div>
+  view.innerHTML = `<div class="head"><h1>${t("Manage")}</h1><span class="sub">${EDIT ? t("You are the leader on this PC.") : t("Logged in as {0}.", `<b translate="no">${esc(officer.name)}</b>`)} ${t("Saved plans show on the website for everyone.")}</span></div>
     <div class="card"><div class="cb"><div class="form">
-      <label class="f">Week<select id="msel">${options.map(o => `<option value="${o}" ${o === ws ? "selected" : ""}>${wlabel(o)}${o === D.current_week ? " (this week)" : o > D.current_week ? " (next week)" : ""}</option>`).join("")}</select>
-        ${plan.updated_by ? `<span class="sub" style="font-weight:400">Last changed by ${esc(plan.updated_by)} ${ago(plan.updated_at)}</span>` : ""}</label>
-      <div class="f" style="display:grid;gap:6px;font-weight:600;font-size:13px">Type of week
+      <label class="f">${t("Week")}<select id="msel">${options.map(o => `<option value="${o}" ${o === ws ? "selected" : ""}>${wlabel(o)}${o === D.current_week ? " " + t("(this week)") : o > D.current_week ? " " + t("(next week)") : ""}</option>`).join("")}</select>
+        ${plan.updated_by ? `<span class="sub" style="font-weight:400">${t("Last changed by {0} {1}", esc(plan.updated_by), ago(plan.updated_at))}</span>` : ""}</label>
+      <div class="f" style="display:grid;gap:6px;font-weight:600;font-size:13px">${t("Type of week")}
         <div class="seg" id="kseg">${["normal", "push", "save"].map(k => `<button type="button" data-k="${k}" class="${k === kind ? "on" : ""}">${KIND[k]}</button>`).join("")}</div>
-        <span class="sub" style="font-weight:400">Push: everybody goes all in. Save: hold speed-ups and resources for the next push. The Members tab compares how people score in each.</span></div>
-      <label class="f">Calls for this week<textarea id="note" placeholder="e.g. Save week: hit 7.2M every day, keep speed-ups for next week's push.">${esc(plan.note)}</textarea></label>
-      <div class="f" style="display:grid;gap:8px;font-weight:600;font-size:13px">Daily targets (millions of points; 0 = no target that day)
-        <div class="allday"><input id="all" type="number" min="0" step="0.1" placeholder="e.g. 7.2"><button class="btn" type="button" id="setAll">Use for every day</button></div>
+        <span class="sub" style="font-weight:400">${t("Push: everybody goes all in. Save: hold speed-ups and resources for the next push. The Members tab compares how people score in each.")}</span></div>
+      <label class="f">${t("Calls for this week")}<textarea id="note" placeholder="${esc(t("e.g. Save week: hit 7.2M every day, keep speed-ups for next week's push."))}">${esc(plan.note)}</textarea></label>
+      <div class="f" style="display:grid;gap:8px;font-weight:600;font-size:13px">${t("Daily targets (millions of points; 0 = no target that day)")}
+        <div class="allday"><input id="all" type="number" min="0" step="0.1" placeholder="7.2"><button class="btn" type="button" id="setAll">${t("Use for every day")}</button></div>
         <div class="days">${DAYS.map(d => `<label>${DAY[d]}<input type="number" min="0" step="0.1" data-d="${d}" value="${M(plan.targets[d])}"></label>`).join("")}</div></div>
-      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button class="btn primary" id="save">Save plan</button><span id="msg">${msg || ""}</span></div>
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button class="btn primary" id="save">${t("Save plan")}</button><span id="msg">${msg || ""}</span></div>
     </div></div></div>
     ${EDIT && API ? `<div class="card"><div class="ch"><h2>Website password</h2><span class="sub">Anyone with this password can set plans on the website (also you, from your phone).</span></div><div class="cb" id="pwbox">Loading\u2026</div></div>` : ""}
-    ${API ? `<div class="card"><div class="ch"><h2>Recent changes</h2></div><div class="cb" id="changes">Loading\u2026</div></div>` : ""}`;
+    ${API ? `<div class="card"><div class="ch"><h2>${t("Recent changes")}</h2></div><div class="cb" id="changes">${t("Loading\u2026")}</div></div>` : ""}`;
   $("#msel").onchange = e => location.hash = "#manage/" + e.target.value;
   $("#kseg").querySelectorAll("button").forEach(b => b.onclick = () => { kind = b.dataset.k; $("#kseg").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); });
   $("#setAll").onclick = () => { const v = $("#all").value; if (v !== "") view.querySelectorAll("[data-d]").forEach(i => i.value = v); };
   $("#save").onclick = async () => {
     const targets = {};
     view.querySelectorAll("[data-d]").forEach(i => { if (i.value !== "") targets[i.dataset.d] = Math.round(parseFloat(i.value) * 1e6); });
-    $("#save").disabled = true; $("#msg").textContent = "Saving\u2026";
+    $("#save").disabled = true; $("#msg").textContent = t("Saving\u2026");
     try {
       const text = await saveOnline(ws, {kind, note: $("#note").value, targets});
       VIEWS.manage([ws], `<span class="saved">${esc(text)}</span>`);
-    } catch (e) { $("#msg").innerHTML = `<span class="down">Not saved: ${esc(e.message)}</span>`; $("#save").disabled = false; }
+    } catch (e) { $("#msg").innerHTML = `<span class="down">${t("Not saved: {0}", esc(e.message))}</span>`; $("#save").disabled = false; }
   };
   if (EDIT && API) loadPassword();
   if (API) loadChanges();
@@ -715,9 +749,9 @@ async function loadChanges() {
     const r = EDIT ? await fetch("/api/officer-log") : await fetch(API + "/log", {headers: authHeaders()});
     const j = await r.json();
     if (!r.ok) throw new Error(j.error || r.status);
-    box.innerHTML = j.log.length ? `<table><tbody>${j.log.slice(0, 15).map(c => `<tr><td class="l muted">${ago(c.at)}</td><td class="l"><b>${esc(c.by)}</b></td>
-      <td class="l">${wlabel(c.week)}</td><td class="l">${kindPill(c.kind)}</td></tr>`).join("")}</tbody></table>` : `<span class="muted">No changes yet.</span>`;
-  } catch (e) { box.innerHTML = `<span class="muted">Can't load changes: ${esc(e.message)}</span>`; }
+    box.innerHTML = j.log.length ? `<table><tbody>${j.log.slice(0, 15).map(c => `<tr><td class="l muted">${ago(c.at)}</td><td class="l" translate="no"><b>${esc(c.by)}</b></td>
+      <td class="l">${wlabel(c.week)}</td><td class="l">${kindPill(c.kind)}</td></tr>`).join("")}</tbody></table>` : `<span class="muted">${t("No changes yet.")}</span>`;
+  } catch (e) { box.innerHTML = `<span class="muted">${t("Can't load changes: {0}", esc(e.message))}</span>`; }
 }
 
 async function loadPassword(msg) {
@@ -755,9 +789,9 @@ async function loadPassword(msg) {
 function renderTabs() {
   const tabs = [...TABS];
   if (EDIT || officer) tabs.push(["manage", "Manage"]);
-  $("#tabs").innerHTML = tabs.map(([id, label]) => `<a href="#${id}" data-t="${id}" class="${id === current ? "on" : ""}">${label}</a>`).join("");
+  $("#tabs").innerHTML = tabs.map(([id, label]) => `<a href="#${id}" data-t="${id}" class="${id === current ? "on" : ""}">${t(label)}</a>`).join("");
   const b = $("#offBtn");
-  if (b) { b.hidden = EDIT || !API; b.textContent = officer ? `${officer.name} \u00b7 Log out` : "Log in"; }
+  if (b) { b.hidden = EDIT || !API; b.textContent = officer ? t("{0} \u00b7 Log out", officer.name) : t("Log in"); }
 }
 async function checkLogin(login) {
   const r = await fetch(API + "/me", {headers: {Authorization: "Bearer " + login.pw, "X-Name": encodeURIComponent(login.name)}});
@@ -777,25 +811,25 @@ async function restoreLogin() {
 }
 function signOut() { officer = null; localStorage.removeItem("lwm-login"); renderTabs(); if (current === "manage") location.hash = "#week"; }
 $("#offBtn").onclick = () => {
-  if (officer) { if (confirm("Log out on this device?")) signOut(); return; }
-  $("#drawer").innerHTML = `<div class="dh"><h2>Log in</h2><div class="spacer"></div><button class="btn" id="dclose">Close</button></div>
-    <div class="cb" style="padding:18px"><p class="muted" style="margin-top:0">For officers: set the week type, calls and daily targets. Ask the leader for the password.</p>
+  if (officer) { if (confirm(t("Log out on this device?"))) signOut(); return; }
+  $("#drawer").innerHTML = `<div class="dh"><h2>${t("Log in")}</h2><div class="spacer"></div><button class="btn" id="dclose">${t("Close")}</button></div>
+    <div class="cb" style="padding:18px"><p class="muted" style="margin-top:0">${t("For officers: set the week type, calls and daily targets. Ask the leader for the password.")}</p>
       <div class="form" style="max-width:320px">
-        <label class="f">Your name<input id="lname" autocomplete="nickname" placeholder="your game name" value="${esc(localStorage.getItem("lwm-name") || "")}"></label>
-        <label class="f">Password<input id="lpw" type="password" autocomplete="current-password"></label>
-        <button class="btn primary" id="go">Log in</button></div><p id="lmsg"></p></div>`;
+        <label class="f">${t("Your name")}<input id="lname" autocomplete="nickname" placeholder="${t("your game name")}" value="${esc(localStorage.getItem("lwm-name") || "")}"></label>
+        <label class="f">${t("Password")}<input id="lpw" type="password" autocomplete="current-password"></label>
+        <button class="btn primary" id="go">${t("Log in")}</button></div><p id="lmsg"></p></div>`;
   $("#drawer").classList.add("open"); $("#scrim").classList.add("open");
   $("#dclose").onclick = closeDrawer;
   const go = async () => {
     const login = {name: $("#lname").value.trim(), pw: $("#lpw").value.trim()};
-    if (!login.name) { $("#lmsg").innerHTML = `<span class="down">Type your name, so others see who changed a plan.</span>`; return; }
+    if (!login.name) { $("#lmsg").innerHTML = `<span class="down">${t("Type your name, so others see who changed a plan.")}</span>`; return; }
     if (!login.pw) return;
-    $("#lmsg").textContent = "Checking\u2026";
+    $("#lmsg").textContent = t("Checking\u2026");
     try {
-      if (!await checkLogin(login)) { $("#lmsg").innerHTML = `<span class="down">Wrong password. Check it with the leader.</span>`; return; }
+      if (!await checkLogin(login)) { $("#lmsg").innerHTML = `<span class="down">${t("Wrong password. Check it with the leader.")}</span>`; return; }
       officer = login; localStorage.setItem("lwm-login", JSON.stringify(login)); localStorage.setItem("lwm-name", login.name);
       closeDrawer(); renderTabs(); location.hash = "#manage";
-    } catch { $("#lmsg").innerHTML = `<span class="down">Can't reach the server. Try again in a moment.</span>`; }
+    } catch { $("#lmsg").innerHTML = `<span class="down">${t("Can't reach the server. Try again in a moment.")}</span>`; }
   };
   $("#go").onclick = go; $("#lpw").onkeydown = e => { if (e.key === "Enter") go(); };
   ($("#lname").value ? $("#lpw") : $("#lname")).focus();
