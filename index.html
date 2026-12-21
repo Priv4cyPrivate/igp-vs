@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>VS tracker</title>
+<style>
+  :root {
+    --plane: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666;
+    --grid: #e7e7e7; --axis: #c2c2c2; --accent: #257de0;
+    --good: #0aac23; --warning: #fbb315; --serious: #f18a59; --critical: #dc3c3d;
+    --up: #006c10; --down: #c3272a;
+  }
+  :root[data-theme="dark"] {
+    --plane: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
+    --grid: #303030; --axis: #474747; --accent: #338ced; --up: #53c556; --down: #f26b6b;
+    color-scheme: dark;
+  }
+  .theme-btn { font: inherit; color: var(--ink); background: var(--surface); cursor: pointer;
+         border: 1px solid var(--axis); border-radius: 6px; padding: 5px 10px; }
+  .theme-btn:hover { border-color: var(--ink-2); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--plane); color: var(--ink);
+         font: 14px/1.45 "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 24px 20px 48px; }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px 24px; margin-bottom: 18px; }
+  h1 { font-size: 22px; font-weight: 600; margin: 0; }
+  .sub { color: var(--ink-2); font-size: 13px; }
+  .controls { display: flex; gap: 12px; align-items: center; margin-left: auto; }
+  select, input[type=search] { font: inherit; color: var(--ink); background: var(--surface);
+         border: 1px solid var(--axis); border-radius: 6px; padding: 5px 8px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .tile { background: var(--surface); border-radius: 10px; padding: 14px 16px; border: 1px solid var(--grid); }
+  .tile .label { color: var(--ink-2); font-size: 13px; }
+  .tile .value { font-size: 26px; font-weight: 600; margin-top: 2px; }
+  .tile .delta { font-size: 13px; color: var(--ink-2); }
+  .card { background: var(--surface); border-radius: 10px; border: 1px solid var(--grid); overflow: auto; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 12px 16px; border-bottom: 1px solid var(--grid);
+            color: var(--ink-2); font-size: 13px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { padding: 7px 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--grid); }
+  th { position: sticky; top: 0; background: var(--surface); color: var(--ink-2); font-weight: 600;
+       font-size: 12px; cursor: pointer; user-select: none; }
+  th.sorted::after { content: " \25BE"; }
+  th.sorted.asc::after { content: " \25B4"; }
+  th:first-child, td:first-child { text-align: left; }
+  td.name { font-weight: 500; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+  tr:hover td { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+  .cell { display: inline-flex; align-items: center; gap: 6px; }
+  .badge { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 4px;
+           font-size: 11px; font-weight: 700; color: #fff; line-height: 1; }
+  .badge.good { background: var(--good); }
+  .badge.warning { background: var(--warning); color: #0b0b0b; }
+  .badge.critical { background: var(--critical); }
+  .badge.missing { background: transparent; border: 1.5px solid var(--axis); color: var(--ink-2); }
+  .muted { color: var(--ink-2); }
+  .up { color: var(--up); } .down { color: var(--down); }
+  .note { color: var(--ink-2); font-size: 13px; margin-top: 12px; }
+  #tip { position: fixed; pointer-events: none; background: var(--surface); color: var(--ink);
+         border: 1px solid var(--axis); border-radius: 8px; padding: 8px 10px; font-size: 13px;
+         box-shadow: 0 4px 14px rgba(0,0,0,.15); display: none; z-index: 10; }
+  .empty { padding: 40px; text-align: center; color: var(--ink-2); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1 id="title">VS tracker</h1>
+    <span class="sub" id="subtitle"></span>
+    <div class="controls">
+      <input type="search" id="filter" placeholder="Find member" aria-label="Find member">
+      <select id="week" aria-label="Week"></select>
+      <button type="button" class="theme-btn" id="theme" aria-label="Switch light or dark mode"></button>
+    </div>
+  </header>
+  <section class="tiles" id="tiles"></section>
+  <section class="card">
+    <div class="legend" id="legend"></div>
+    <table id="table"><thead></thead><tbody></tbody></table>
+  </section>
+  <p class="note" id="note"></p>
+</main>
+<div id="tip" role="tooltip"></div>
+<script>
+const DATA = {"alliance": "IGp", "target": 7200000, "days": ["mon", "tue", "wed", "thu", "fri", "sat"], "weeks": [], "last_capture": null};
+const DAY_LABEL = {mon: "Mon", tue: "Tue", wed: "Wed", thu: "Thu", fri: "Fri", sat: "Sat"};
+const fmt = n => n.toLocaleString("en-US");
+const compact = n => n >= 1e9 ? (n / 1e9).toFixed(2) + "B" : n >= 1e6 ? (n / 1e6).toFixed(1) + "M"
+                   : n >= 1e3 ? (n / 1e3).toFixed(1) + "K" : String(n);
+const esc = s => s.replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+
+let sortKey = "total", sortAsc = false;
+
+// Theme: remembered choice, else the system setting.
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  document.getElementById("theme").textContent = t === "dark" ? "\u2600 Light mode" : "\u263E Dark mode";
+}
+applyTheme(localStorage.getItem("lwm-theme") ||
+           (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+document.getElementById("theme").onclick = () => {
+  const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  localStorage.setItem("lwm-theme", t);
+  applyTheme(t);
+};
+
+function status(points) {
+  if (points == null) return {cls: "missing", icon: "\u2013", text: "Not in ranking (0 points)"};
+  const pct = points / DATA.target;
+  if (pct >= 1) return {cls: "good", icon: "\u2713", text: "Target reached"};
+  if (pct >= 0.5) return {cls: "warning", icon: "!", text: "50-99% of target"};
+  return {cls: "critical", icon: "\u2715", text: "Below 50% of target"};
+}
+
+function init() {
+  document.getElementById("title").textContent = `[${DATA.alliance}] VS tracker`;
+  const sel = document.getElementById("week");
+  if (!DATA.weeks.length) {
+    document.querySelector(".card").innerHTML = '<div class="empty">No data yet. Run a capture first.</div>';
+    return;
+  }
+  for (const w of DATA.weeks) {
+    const o = document.createElement("option");
+    o.value = w.week_start; o.textContent = "Week of " + w.week_start;
+    sel.appendChild(o);
+  }
+  sel.onchange = render;
+  document.getElementById("filter").oninput = render;
+  document.getElementById("legend").innerHTML =
+    `<span>Daily target <b style="color:var(--ink)">${compact(DATA.target)}</b></span>` +
+    ["good", "warning", "critical", "missing"].map(c => {
+      const s = status(c === "good" ? DATA.target : c === "warning" ? DATA.target * .6 : c === "critical" ? 1 : null);
+      return `<span><i class="badge ${s.cls}">${s.icon}</i>${s.text}</span>`;
+    }).join("");
+  if (DATA.last_capture) {
+    document.getElementById("subtitle").textContent =
+      "Last capture " + new Date(DATA.last_capture).toLocaleString();
+  }
+  render();
+}
+
+function render() {
+  const w = DATA.weeks.find(x => x.week_start === document.getElementById("week").value);
+  const q = document.getElementById("filter").value.trim().toLowerCase();
+  const days = w.elapsed_days;
+  const captured = new Set(w.captured_days);
+
+  const members = w.members.map(m => {
+    let atTarget = 0;
+    for (const d of days) {
+      const p = m.days[d]?.points;
+      if (captured.has(d) && p != null && p >= DATA.target) atTarget++;
+    }
+    return {...m, atTarget};
+  });
+
+  // Tiles
+  const total = members.reduce((a, m) => a + m.total, 0);
+  const prevTotal = members.reduce((a, m) => a + (m.prev_total || 0), 0);
+  const capDays = days.filter(d => captured.has(d));
+  const allDays = members.filter(m => capDays.length && m.atTarget === capDays.length).length;
+  const lastDay = capDays[capDays.length - 1];
+  const missing = lastDay ? members.filter(m => m.days[lastDay] == null).length : 0;
+  const below = lastDay ? members.filter(m => m.days[lastDay] && m.days[lastDay].points < DATA.target).length : 0;
+  let delta = "";
+  if (prevTotal) {
+    const ch = (total - prevTotal) / prevTotal * 100;
+    delta = `<div class="delta"><span class="${ch >= 0 ? "up" : "down"}">${ch >= 0 ? "+" : ""}${ch.toFixed(1)}%</span> vs ${days.length < 6 ? "same days " : ""}last week</div>`;
+  }
+  document.getElementById("tiles").innerHTML = `
+    <div class="tile"><div class="label">Alliance VS points this week</div><div class="value">${compact(total)}</div>${delta}</div>
+    <div class="tile"><div class="label">Hit target every day so far</div><div class="value">${allDays} <span class="muted" style="font-size:16px">/ ${members.length}</span></div><div class="delta">${capDays.length} day(s) captured</div></div>
+    <div class="tile"><div class="label">Below target ${lastDay ? "on " + DAY_LABEL[lastDay] : ""}</div><div class="value">${below}</div><div class="delta">scored, but under ${compact(DATA.target)}</div></div>
+    <div class="tile"><div class="label">Not in ranking ${lastDay ? "on " + DAY_LABEL[lastDay] : ""}</div><div class="value">${missing}</div><div class="delta">0 points that day</div></div>`;
+
+  // Table
+  const cols = [{key: "name", label: "Member"}, ...days.map(d => ({key: d, label: DAY_LABEL[d]})),
+                {key: "atTarget", label: "Days at target"}, {key: "total", label: "Week total"},
+                {key: "change", label: "vs last week"}];
+  const val = (m, k) => k === "name" ? m.name.toLowerCase() : k === "total" ? m.total
+    : k === "atTarget" ? m.atTarget : k === "change" ? (m.prev_total ? m.total - m.prev_total : -Infinity)
+    : (m.days[k]?.points ?? -1);
+  const shown = members.filter(m => !q || m.name.toLowerCase().includes(q))
+    .sort((a, b) => { const x = val(a, sortKey), y = val(b, sortKey);
+                      return (x < y ? -1 : x > y ? 1 : 0) * (sortAsc ? 1 : -1); });
+
+  const thead = document.querySelector("#table thead");
+  thead.innerHTML = "<tr>" + cols.map(c =>
+    `<th data-k="${c.key}" class="${c.key === sortKey ? "sorted" + (sortAsc ? " asc" : "") : ""}">${c.label}</th>`).join("") + "</tr>";
+  thead.querySelectorAll("th").forEach(th => th.onclick = () => {
+    const k = th.dataset.k;
+    if (sortKey === k) sortAsc = !sortAsc; else { sortKey = k; sortAsc = k === "name"; }
+    render();
+  });
+
+  document.querySelector("#table tbody").innerHTML = shown.map(m => {
+    const cells = days.map(d => {
+      if (!captured.has(d)) return `<td class="muted">no data</td>`;
+      const e = m.days[d];
+      const s = status(e ? e.points : null);
+      const tip = `${esc(m.name)} \u00b7 ${DAY_LABEL[d]}<br>` + (e
+        ? `${fmt(e.points)} points (${Math.round(e.points / DATA.target * 100)}% of target)<br>Rank ${e.rank} in alliance`
+        : "Not in the ranking: 0 points");
+      return `<td data-tip="${tip.replace(/"/g, "&quot;")}"><span class="cell">${e ? compact(e.points) : '<span class="muted">0</span>'}<i class="badge ${s.cls}" aria-label="${s.text}">${s.icon}</i></span></td>`;
+    }).join("");
+    let change = '<span class="muted">\u2013</span>';
+    if (m.prev_total) {
+      const ch = (m.total - m.prev_total) / m.prev_total * 100;
+      change = `<span class="${ch >= 0 ? "up" : "down"}">${ch >= 0 ? "+" : ""}${ch.toFixed(0)}%</span>`;
+    }
+    return `<tr><td class="name" title="${esc(m.name)}">${esc(m.name)}</td>${cells}
+      <td>${m.atTarget} / ${days.filter(d => captured.has(d)).length}</td>
+      <td><b>${compact(m.total)}</b></td><td>${change}</td></tr>`;
+  }).join("");
+
+  const notCaptured = days.filter(d => !captured.has(d));
+  document.getElementById("note").textContent =
+    `${shown.length} members shown. Members who scored 0 do not appear in the game's ranking; they are listed here if they appeared earlier this week or last week.` +
+    (notCaptured.length ? ` Not captured yet: ${notCaptured.map(d => DAY_LABEL[d]).join(", ")}.` : "") +
+    (w.has_weekly_tab ? "" : " Week totals are the sum of captured days.");
+}
+
+// Hover tooltip
+const tip = document.getElementById("tip");
+document.addEventListener("mousemove", e => {
+  const td = e.target.closest("td[data-tip]");
+  if (!td) { tip.style.display = "none"; return; }
+  tip.innerHTML = td.dataset.tip;
+  tip.style.display = "block";
+  const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8);
+  const y = e.clientY + 16 + tip.offsetHeight > innerHeight ? e.clientY - tip.offsetHeight - 10 : e.clientY + 16;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+});
+
+init();
+</script>
+</body>
+</html>
