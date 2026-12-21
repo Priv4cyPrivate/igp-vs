@@ -119,6 +119,8 @@ function init() {
   const sel = document.getElementById("week");
   if (!DATA.weeks.length) {
     document.querySelector(".card").innerHTML = '<div class="empty">No data yet. Run a capture first.</div>';
+    sel.hidden = true;
+    document.getElementById("filter").hidden = true;
     return;
   }
   for (const w of DATA.weeks) {
