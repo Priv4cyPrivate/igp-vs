@@ -107,7 +107,7 @@ document.getElementById("theme").onclick = () => {
 };
 
 function status(points) {
-  if (points == null) return {cls: "missing", icon: "\u2013", text: "Not in ranking (0 points)"};
+  if (!points) return {cls: "missing", icon: "\u2013", text: "0 points / not in ranking"};
   const pct = points / DATA.target;
   if (pct >= 1) return {cls: "good", icon: "\u2713", text: "Target reached"};
   if (pct >= 0.5) return {cls: "warning", icon: "!", text: "50-99% of target"};
@@ -164,8 +164,8 @@ function render() {
   const capDays = days.filter(d => captured.has(d));
   const allDays = members.filter(m => capDays.length && m.atTarget === capDays.length).length;
   const lastDay = capDays[capDays.length - 1];
-  const missing = lastDay ? members.filter(m => m.days[lastDay] == null).length : 0;
-  const below = lastDay ? members.filter(m => m.days[lastDay] && m.days[lastDay].points < DATA.target).length : 0;
+  const missing = lastDay ? members.filter(m => !(m.days[lastDay] && m.days[lastDay].points)).length : 0;
+  const below = lastDay ? members.filter(m => m.days[lastDay] && m.days[lastDay].points && m.days[lastDay].points < DATA.target).length : 0;
   let delta = "";
   if (prevTotal) {
     const ch = (total - prevTotal) / prevTotal * 100;
@@ -175,7 +175,7 @@ function render() {
     <div class="tile"><div class="label">Alliance VS points this week</div><div class="value">${compact(total)}</div>${delta}</div>
     <div class="tile"><div class="label">Hit target every day so far</div><div class="value">${allDays} <span class="muted" style="font-size:16px">/ ${members.length}</span></div><div class="delta">${capDays.length} day(s) captured</div></div>
     <div class="tile"><div class="label">Below target ${lastDay ? "on " + DAY_LABEL[lastDay] : ""}</div><div class="value">${below}</div><div class="delta">scored, but under ${compact(DATA.target)}</div></div>
-    <div class="tile"><div class="label">Not in ranking ${lastDay ? "on " + DAY_LABEL[lastDay] : ""}</div><div class="value">${missing}</div><div class="delta">0 points that day</div></div>`;
+    <div class="tile"><div class="label">0 points ${lastDay ? "on " + DAY_LABEL[lastDay] : ""}</div><div class="value">${missing}</div><div class="delta">nothing scored that day</div></div>`;
 
   // Table
   const cols = [{key: "name", label: "Member"}, ...days.map(d => ({key: d, label: DAY_LABEL[d]})),
